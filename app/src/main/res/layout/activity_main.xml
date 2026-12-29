@@ -3,19 +3,37 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0c1f36">
+    android:background="#0b1524">
 
-    <!-- Logo -->
-    <ImageView
-        android:id="@+id/logo"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
-        android:contentDescription="Logo Namia PR Bot"
-        android:src="@drawable/logo" />
+    <!-- En-tête : onglets PR / Instagram -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:background="#0c1f36">
 
-    <!-- Barre de boutons -->
+        <Button
+            android:id="@+id/tabPR"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PR.SOCIAL"
+            android:backgroundTint="#0b2a4a"
+            android:textColor="#e0f2fe" />
+
+        <Button
+            android:id="@+id/tabIG"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Instagram"
+            android:backgroundTint="#0b2a4a"
+            android:textColor="#e0f2fe" />
+    </LinearLayout>
+
+    <!-- Contrôles du bot -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,39 +42,105 @@
         android:background="#0b2a4a">
 
         <Button
-            android:id="@+id/btnPR"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="PR" />
-
-        <Button
-            android:id="@+id/btnInsta"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="IG" />
-
-        <Button
             android:id="@+id/btnStart"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Start" />
+            android:text="▶ Démarrer"
+            android:backgroundTint="#0284c7"
+            android:textColor="#f0f9ff" />
+
+        <Button
+            android:id="@+id/btnPause"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="⏸ Pause"
+            android:backgroundTint="#f59e0b"
+            android:textColor="#0c1f36" />
 
         <Button
             android:id="@+id/btnStop"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Stop" />
+            android:layout_marginStart="4dp"
+            android:text="■ Arrêter"
+            android:backgroundTint="#dc2626"
+            android:textColor="#f0f9ff" />
     </LinearLayout>
 
-    <!-- Page web -->
+    <!-- Compteurs / statut -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:background="#111827">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Statut : Arrêté"
+            android:textColor="#bae6fd"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0 / 50"
+            android:textColor="#e0f2fe"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- WebView (caché pour l'instant) -->
     <WebView
         android:id="@+id/webview"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
-</LinearLayout>
+        android:layout_weight="1"
+        android:visibility="gone" />
 
+    <!-- Barre de navigation en bas -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="#0c1f36">
+
+        <Button
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Accueil"
+            android:backgroundTint="#0b2a4a"
+            android:textColor="#bae6fd" />
+
+        <Button
+            android:id="@+id/navWeb"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Navigateur"
+            android:backgroundTint="#0b2a4a"
+            android:textColor="#bae6fd" />
+
+        <Button
+            android:id="@+id/navScripts"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Scripts"
+            android:backgroundTint="#0b2a4a"
+            android:textColor="#bae6fd" />
+    </LinearLayout>
+</LinearLayout>

@@ -482,7 +482,11 @@ class MainActivity : AppCompatActivity() {
 
         // Empreintes SHA-256 des codes d'activation (une par ligne, sans les codes en clair)
         private val EMPREINTES = setOf<String>(
-            // coller ici les empreintes, par exemple : "9f86d081884c7d659a2feaa0c55ad015..."
+            "cc095e4bc6ff9eed295743cc130f262d25ef829e4e5e0e871262aeeed0122256",
+            "46fbab9fbd7547c2fee2d327c96754b19256d1eae720b8fbd5d119a5d4961118",
+            "c26e996248dbce8a839861853b5eed07322bf7c27d13443db070ade32b7afb40",
+            "ccd534102d99d9bfdf1d16e6b3a83fd69531ec84f03abe397e1c1ff3665dbe04",
+            "1f6ae9b694a1e870826ed45e048f5a2068827c1378ca46221040ab2965515128",
         )
         private const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"

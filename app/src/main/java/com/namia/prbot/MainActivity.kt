@@ -1,189 +1,262 @@
 package com.namia.prbot
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var dashboard: View
     private lateinit var webView: WebView
-    private lateinit var tvStatus: TextView
-    private lateinit var tvCount: TextView
-    private var botRunning = false
-    private var botPaused = false
-    private var tasksDone = 0
+    private lateinit var statusText: TextView
+    private lateinit var countersText: TextView
+    private lateinit var durationText: TextView
+    private lateinit var progressBar: ProgressBar
+    private lateinit var progressText: TextView
+    private lateinit var consoleText: TextView
+    private lateinit var consoleScroll: ScrollView
+    private lateinit var btnStart: Button
+    private lateinit var btnPause: Button
+    private lateinit var btnStop: Button
 
-    @SuppressLint("SetJavaScriptEnabled")
+    private var running = false
+    private var paused = false
+    private var validees = 0
+    private var gainTotal = 0.0
+    private var debut = 0L
+    private var dernierRetour = 0L
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            if (running && !paused) majDuree()
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private val demandePermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        lierVues()
+        configurerWebView()
 
+        btnStart.setOnClickListener { demarrer() }
+        btnPause.setOnClickListener { basculerPause() }
+        btnStop.setOnClickListener { arreter() }
+        findViewById<Button>(R.id.btnRefresh).setOnClickListener {
+            if (webView.visibility == View.VISIBLE) webView.reload()
+            else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
+        }
+        findViewById<Button>(R.id.btnQuit).setOnClickListener {
+            arreter()
+            finishAffinity()
+        }
+        findViewById<Button>(R.id.tabPR).setOnClickListener { afficherWeb(PR_URL) }
+        findViewById<Button>(R.id.tabIG).setOnClickListener { afficherWeb(IG_URL) }
+
+        majAffichage()
+        handler.post(tick)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    private fun lierVues() {
+        dashboard = findViewById(R.id.dashboard)
         webView = findViewById(R.id.webview)
-        tvStatus = findViewById(R.id.tvStatus)
-        tvCount = findViewById(R.id.tvCount)
+        statusText = findViewById(R.id.statusText)
+        countersText = findViewById(R.id.countersText)
+        durationText = findViewById(R.id.durationText)
+        progressBar = findViewById(R.id.progressBar)
+        progressText = findViewById(R.id.progressText)
+        consoleText = findViewById(R.id.consoleText)
+        consoleScroll = findViewById(R.id.consoleScroll)
+        btnStart = findViewById(R.id.btnStart)
+        btnPause = findViewById(R.id.btnPause)
+        btnStop = findViewById(R.id.btnStop)
+        progressBar.max = OBJECTIF
+    }
 
-        val tabPR = findViewById<Button>(R.id.tabPR)
-        val tabIG = findViewById<Button>(R.id.tabIG)
-        val btnStart = findViewById<Button>(R.id.btnStart)
-        val btnPause = findViewById<Button>(R.id.btnPause)
-        val btnStop = findViewById<Button>(R.id.btnStop)
-        val navHome = findViewById<Button>(R.id.navHome)
-        val navWeb = findViewById<Button>(R.id.navWeb)
-        val navScripts = findViewById<Button>(R.id.navScripts)
-
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configurerWebView() {
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.webViewClient = WebViewClient()
+        webView.settings.useWideViewPort = true
+        webView.settings.loadWithOverviewMode = true
+        webView.settings.userAgentString = USER_AGENT
         webView.webChromeClient = WebChromeClient()
-        webView.addJavascriptInterface(WebAppInterface(), "Android")
-
-        // Onglets
-        tabPR.setOnClickListener {
-            webView.loadUrl("https://pr.social/tasks")
-            showWebView()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                // Le script est réinjecté à chaque page tant que le bot tourne
+                if (running && !paused) view?.evaluateJavascript(SCRIPT_BOT, null)
+            }
         }
+        webView.addJavascriptInterface(Pont(), "Android")
+    }
 
-        tabIG.setOnClickListener {
-            webView.loadUrl("https://www.instagram.com/")
-            showWebView()
+    private fun afficherWeb(url: String) {
+        dashboard.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+        val hote = url.substringAfter("//").substringBefore("/")
+        if (!(webView.url ?: "").contains(hote)) webView.loadUrl(url)
+    }
+
+    private fun demarrer() {
+        if (running) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            demandePermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        running = true
+        paused = false
+        debut = System.currentTimeMillis()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        BotService.mettreAJour(this, "Bot en marche")
+        if (webView.url == null) webView.loadUrl(PR_URL)
+        else webView.evaluateJavascript(SCRIPT_BOT, null)
+        log("Bot démarré")
+        majAffichage()
+    }
 
-        // Contrôles
-        btnStart.setOnClickListener {
-            botRunning = true
-            botPaused = false
-            tvStatus.text = "Statut : En cours"
-            Toast.makeText(this, "Bot démarré", Toast.LENGTH_SHORT).show()
-            lancerBot()
+    private fun basculerPause() {
+        if (!running) return
+        paused = !paused
+        webView.evaluateJavascript("window.__namiaPause = $paused;", null)
+        val texte = if (paused) "Bot en pause" else "Bot en marche"
+        BotService.mettreAJour(this, texte)
+        log(texte)
+        majAffichage()
+    }
+
+    private fun arreter() {
+        if (!running) return
+        running = false
+        paused = false
+        webView.evaluateJavascript("window.__namiaStop = true;", null)
+        stopService(Intent(this, BotService::class.java))
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        log("Bot arrêté")
+        majAffichage()
+    }
+
+    private fun majAffichage() {
+        statusText.text = when {
+            !running -> "Bot : Arrêté"
+            paused -> "Bot : En pause"
+            else -> "Bot : En cours"
         }
+        countersText.text = "Tâches validées : $validees · Gain estimé : $" +
+            String.format(Locale.US, "%.4f", gainTotal)
+        progressBar.progress = minOf(validees, OBJECTIF)
+        progressText.text = "$validees / $OBJECTIF"
+        btnPause.text = if (paused) "Reprendre" else "Pause"
+        btnStart.isEnabled = !running
+        btnPause.isEnabled = running
+        btnStop.isEnabled = running
+    }
 
-        btnPause.setOnClickListener {
-            botPaused = !botPaused
-            tvStatus.text = if (botPaused) "Statut : En pause" else "Statut : En cours"
+    private fun majDuree() {
+        val secondes = (System.currentTimeMillis() - debut) / 1000
+        durationText.text = String.format(Locale.US, "Durée : %02d:%02d", secondes / 60, secondes % 60)
+    }
+
+    private fun log(message: String) {
+        val heure = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
+        consoleText.append("[$heure] $message\n")
+        if (consoleText.length() > 20000) {
+            consoleText.text = consoleText.text.toString().takeLast(10000)
         }
+        consoleScroll.post { consoleScroll.fullScroll(View.FOCUS_DOWN) }
+    }
 
-        btnStop.setOnClickListener {
-            botRunning = false
-            botPaused = false
-            tvStatus.text = "Statut : Arrêté"
-            Toast.makeText(this, "Bot arrêté", Toast.LENGTH_SHORT).show()
+    // Double appui sur Retour : revient au tableau de bord (la page reste chargée)
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (webView.visibility != View.VISIBLE) {
+            super.onBackPressed()
+            return
         }
-
-        // Navigation
-        navHome.setOnClickListener {
-            webView.visibility = android.view.View.GONE
-            tvStatus.visibility = android.view.View.VISIBLE
-            tvCount.visibility = android.view.View.VISIBLE
-        }
-
-        navWeb.setOnClickListener {
-            showWebView()
-        }
-
-        navScripts.setOnClickListener {
-            Toast.makeText(this, "Bientôt", Toast.LENGTH_SHORT).show()
+        val maintenant = System.currentTimeMillis()
+        if (maintenant - dernierRetour < 1500) {
+            webView.visibility = View.GONE
+            dashboard.visibility = View.VISIBLE
+            dernierRetour = 0L
+        } else {
+            dernierRetour = maintenant
+            Toast.makeText(this, "Appuie encore pour revenir au tableau de bord", Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun showWebView() {
-        webView.visibility = android.view.View.VISIBLE
-        tvStatus.visibility = android.view.View.GONE
-        tvCount.visibility = android.view.View.GONE
-    }
-
-    private fun lancerBot() {
-        if (!botRunning) return
-
-        val script = """
-            (function() {
-                if (window.__namiaBotLoaded) return;
-                window.__namiaBotLoaded = true;
-                function log(m) {
-                    if (window.Android && window.Android.log) window.Android.log(m);
-                }
-                log('Bot injecte sur ' + location.hostname);
-                function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-                async function clickByText(text) {
-                    const els = document.querySelectorAll('button, a, [role="button"], div');
-                    for (const el of els) {
-                        const t = (el.innerText || '').trim();
-                        if (t.length > 0 && t.length < 70 && t.includes(text)) {
-                            el.click();
-                            return true;
-                        }
-                    }
-                    return false;
-                }
-                async function findLink() {
-                    const a = document.querySelector('a[href*="instagram.com"]');
-                    return a ? a.href : null;
-                }
-                async function loop() {
-                    while (true) {
-                        if (location.hostname.includes('pr.social')) {
-                            await sleep(3000);
-                            log('Recherche de tâche...');
-                            const tache = [...document.querySelectorAll('div, li, a, button, section, article')]
-                                .find(el => /Instagram/i.test(el.innerText || '') && /places/i.test(el.innerText || ''));
-                            if (tache) {
-                                log('Tâche trouvée');
-                                tache.click();
-                                await sleep(2000);
-                                clickByText('Commencer');
-                                await sleep(2000);
-                                const url = await findLink();
-                                if (url) {
-                                    log('Lien trouvé, ouverture Instagram...');
-                                    location.href = url;
-                                } else {
-                                    log('Pas de lien, tâche suivante');
-                                    clickByText('Tâche suivante');
-                                }
-                            }
-                        } else if (location.hostname.includes('instagram.com')) {
-                            await sleep(4000);
-                            log('Sur Instagram, recherche bouton Suivre...');
-                            const boutons = document.querySelectorAll('button');
-                            for (const b of boutons) {
-                                const t = (b.innerText || '').trim();
-                                if (/^(Suivre|S'abonner|Follow)$/i.test(t)) {
-                                    log('Abonnement...');
-                                    b.click();
-                                    await sleep(2000);
-                                    break;
-                                }
-                            }
-                            await sleep(1000);
-                            history.back();
-                        }
-                        await sleep(2000);
-                    }
-                }
-                loop();
-            })();
-        """.trimIndent()
-
-        webView.evaluateJavascript(script, null)
-    }
-
-    inner class WebAppInterface {
+    // Reçoit les messages du script injecté dans la page
+    inner class Pont {
         @JavascriptInterface
-        fun log(message: String) {
+        fun onLog(message: String) {
+            runOnUiThread { log(message) }
+        }
+
+        @JavascriptInterface
+        fun onTache(gain: Double) {
             runOnUiThread {
-                tvStatus.text = message
+                validees++
+                gainTotal += gain
+                majAffichage()
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
             }
         }
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    companion object {
+        private const val PR_URL = "https://pr.social/tasks"
+        private const val IG_URL = "https://www.instagram.com/"
+        private const val OBJECTIF = 50
+        private const val USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+
+        // Script injecté dans la page. Pour l'instant : boucle de contrôle (arrêt, pause).
+        // La logique réelle du bot (tâches, abonnement, validation) sera ajoutée à l'étape suivante.
+        private const val SCRIPT_BOT = """
+(function () {
+  if (window.__namiaRunning) { window.__namiaStop = false; return; }
+  window.__namiaRunning = true;
+  window.__namiaStop = false;
+  if (window.__namiaPause === undefined) window.__namiaPause = false;
+  function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function boucle() {
+    Android.onLog('Bot connecté à ' + location.hostname);
+    while (!window.__namiaStop) {
+      if (window.__namiaPause) { await attendre(500); continue; }
+      await attendre(3000);
+    }
+    window.__namiaRunning = false;
+    Android.onLog('Bot arrêté');
+  }
+  boucle();
+})();
+"""
     }
 }

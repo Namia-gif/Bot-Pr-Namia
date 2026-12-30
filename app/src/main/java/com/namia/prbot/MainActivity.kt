@@ -22,6 +22,14 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.graphics.Color
+import android.text.Editable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.TextWatcher
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -80,7 +88,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var activation: View
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
-    private lateinit var btnActiver: Button
+    private lateinit var pseudoInput: EditText
+    private lateinit var contactText: TextView
+    private var dernierEssai = ""
     private lateinit var majText: TextView
     private lateinit var btnVerifierMaj: Button
     private lateinit var btnTelecharger: Button
@@ -190,7 +200,8 @@ class MainActivity : AppCompatActivity() {
         activation = findViewById(R.id.activation)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
-        btnActiver = findViewById(R.id.btnActiver)
+        pseudoInput = findViewById(R.id.pseudoInput)
+        contactText = findViewById(R.id.contactText)
         barreConnexion = findViewById(R.id.barreConnexion)
         btnValiderConnexion = findViewById(R.id.btnValiderConnexion)
         onboarding = findViewById(R.id.onboarding)
@@ -222,7 +233,9 @@ class MainActivity : AppCompatActivity() {
         btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
-        btnActiver.setOnClickListener { verifierCode() }
+        codeInput.addTextChangedListener(surveillerSaisie())
+        pseudoInput.addTextChangedListener(surveillerSaisie())
+        setupContact()
         btnConnPR.setOnClickListener { ouvrirConnexion("pr") }
         btnConnIG.setOnClickListener { ouvrirConnexion("ig") }
         btnValiderConnexion.setOnClickListener { validerConnexion() }
@@ -582,15 +595,51 @@ class MainActivity : AppCompatActivity() {
             .joinToString("") { "%02x".format(it) }
 
     // Vérifie le code saisi : aucun code en clair n'est stocké dans l'application
+    private fun surveillerSaisie(): TextWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        override fun afterTextChanged(s: Editable?) {
+            val pseudo = pseudoInput.text.toString().trim()
+            val code = codeInput.text.toString().trim()
+            if (pseudo.length >= 3 && code.length == 8 && "$pseudo|$code" != dernierEssai) {
+                verifierCode()
+            }
+        }
+    }
+
+    // Lien Facebook cliquable dans le message « Contactez-moi »
+    private fun setupContact() {
+        val texte = "Vous n'avez pas encore de code ? Contactez-moi sur Facebook"
+        val span = SpannableString(texte)
+        val debutLien = texte.indexOf("Facebook")
+        span.setSpan(object : ClickableSpan() {
+            override fun onClick(vue: View) {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FACEBOOK_URL)))
+            }
+            override fun updateDrawState(ds: TextPaint) {
+                ds.isUnderlineText = true
+                ds.color = 0xFF93C5FD.toInt()
+            }
+        }, debutLien, debutLien + "Facebook".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        contactText.text = span
+        contactText.movementMethod = LinkMovementMethod.getInstance()
+        contactText.highlightColor = Color.TRANSPARENT
+    }
+
     private fun verifierCode() {
         if (essaisRates >= MAX_ESSAIS) {
             erreurText.text = "Trop d'essais. Attends une minute."
             return
         }
+        val pseudo = pseudoInput.text.toString().trim()
         val code = codeInput.text.toString().trim().uppercase(Locale.ROOT)
-        if (code.isEmpty()) return
+        if (pseudo.length < 3 || code.length != 8) return
+        dernierEssai = "$pseudo|$code"
         if (EMPREINTES.contains(empreinte(code))) {
-            getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("active", true).apply()
+            getSharedPreferences(PREF, MODE_PRIVATE).edit()
+                .putBoolean("active", true)
+                .putString("nom_utilisateur", pseudo)
+                .apply()
             activation.visibility = View.GONE
             erreurText.text = ""
             ajouterMessage("info", "Application activée")
@@ -647,6 +696,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PR_URL = "https://pr.social/tasks"
         private const val PR_LOGIN = "https://pr.social/login"
+        private const val FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61595705709592"
         private const val IG_LOGIN = "https://www.instagram.com/accounts/login/"
         private const val IG_URL = "https://www.instagram.com/"
         private const val OBJECTIF = 50

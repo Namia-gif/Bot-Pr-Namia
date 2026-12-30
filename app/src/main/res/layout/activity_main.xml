@@ -905,63 +905,84 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Code d'activation -->
-    <LinearLayout
+    <!-- Activation : nom d'utilisateur, code (activation automatique), contact en bas -->
+    <FrameLayout
         android:id="@+id/activation"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#0b1220"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
         android:visibility="gone">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Code d'activation"
-            android:textColor="#e5f0ff"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Entre le code fourni par le propriétaire de l'application."
-            android:textColor="#93c5fd"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/codeInput"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/btn_bg"
-            android:hint="Code à 8 caractères"
-            android:inputType="textCapCharacters"
-            android:maxLength="8"
-            android:padding="12dp"
-            android:textColor="#e5f0ff"
-            android:textColorHint="#64748b" />
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Créer un nom d'utilisateur"
+                android:textColor="#e5f0ff"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/pseudoInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_bg"
+                android:hint="Ton nom ou pseudo (3 caractères min.)"
+                android:inputType="textPersonName"
+                android:maxLength="20"
+                android:padding="12dp"
+                android:textColor="#e5f0ff"
+                android:textColorHint="#64748b" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Code d'activation"
+                android:textColor="#e5f0ff"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/codeInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_bg"
+                android:hint="Code à 8 caractères"
+                android:inputType="textCapCharacters"
+                android:maxLength="8"
+                android:padding="12dp"
+                android:textColor="#e5f0ff"
+                android:textColorHint="#64748b" />
+
+            <TextView
+                android:id="@+id/erreurText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#f87171"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Petit message en bas : contact -->
         <TextView
-            android:id="@+id/erreurText"
+            android:id="@+id/contactText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="#f87171"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/btnActiver"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/btn_start"
-            android:text="Activer"
-            android:textColor="#ffffff" />
-    </LinearLayout>
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="28dp"
+            android:gravity="center"
+            android:textColor="#64748b"
+            android:textSize="13sp" />
+    </FrameLayout>
 
     <!-- Écran d'accueil : logo réduit, plus haut, pied de page -->
     <FrameLayout

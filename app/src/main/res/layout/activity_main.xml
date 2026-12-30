@@ -211,37 +211,4 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />
-
-    <!-- Écran d'accueil : logo + compte à rebours, masqué après 3 secondes -->
-    <LinearLayout
-        android:id="@+id/splash"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#0b1220"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:contentDescription="Logo Namia PR Bot"
-            android:src="@mipmap/ic_launcher" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Namia PR Bot"
-            android:textColor="#e5f0ff"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-        <ProgressBar
-            android:id="@+id/splashBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="220dp"
-            android:layout_height="8dp"
-            android:layout_marginTop="28dp"
-            android:max="100"
-            android:progress="0" />
-    </LinearLayout>
 </FrameLayout>

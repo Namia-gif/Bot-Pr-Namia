@@ -109,6 +109,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bulleOnbStatut: TextView
     private var modeConnexion = ""
     private lateinit var switchBulle: Switch
+    private lateinit var badgeAccueil: TextView
     private lateinit var avertissementOnb: TextView
 
     private var running = false
@@ -216,6 +217,7 @@ class MainActivity : AppCompatActivity() {
         btnOuvrirTableau = findViewById(R.id.btnOuvrirTableau)
         bulleOnbStatut = findViewById(R.id.bulleOnbStatut)
         switchBulle = findViewById(R.id.switchBulle)
+        badgeAccueil = findViewById(R.id.badgeAccueil)
         avertissementOnb = findViewById(R.id.avertissementOnb)
         progressBar.max = OBJECTIF
     }
@@ -294,6 +296,8 @@ class MainActivity : AppCompatActivity() {
         onboardCompteur.text = "$nombre / 2 comptes prêts"
         badgePret.text = if (pret) "● PRÊT" else "● EN ATTENTE"
         badgePret.setTextColor(if (pret) VERT else AMBRE)
+        badgeAccueil.text = if (pret) "● PRÊT" else "● EN ATTENTE"
+        badgeAccueil.setTextColor(if (pret) VERT else AMBRE)
 
         statutPR.text = if (pr) "✓ Connecté" else "En attente de connexion"
         statutPR.setTextColor(if (pr) VERT else AMBRE)

@@ -44,6 +44,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnStop: Button
     private lateinit var splash: View
     private lateinit var splashBar: ProgressBar
+    private lateinit var btnScripts: Button
+    private lateinit var scriptsPanel: View
+    private lateinit var btnSpeedPrudent: Button
+    private lateinit var btnSpeedAuto: Button
+    private lateinit var speedInfo: TextView
+    private var vitesse = "Prudente"
 
     private var running = false
     private var paused = false
@@ -73,6 +79,9 @@ class MainActivity : AppCompatActivity() {
         btnStart.setOnClickListener { demarrer() }
         btnPause.setOnClickListener { basculerPause() }
         btnStop.setOnClickListener { arreter() }
+        btnScripts.setOnClickListener { basculerScripts() }
+        btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
+        btnSpeedAuto.setOnClickListener { choisirVitesse("Auto") }
         findViewById<Button>(R.id.btnRefresh).setOnClickListener {
             if (webView.visibility == View.VISIBLE) webView.reload()
             else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
@@ -109,6 +118,11 @@ class MainActivity : AppCompatActivity() {
         progressBar.max = OBJECTIF
         splash = findViewById(R.id.splash)
         splashBar = findViewById(R.id.splashBar)
+        btnScripts = findViewById(R.id.btnScripts)
+        scriptsPanel = findViewById(R.id.scriptsPanel)
+        btnSpeedPrudent = findViewById(R.id.btnSpeedPrudent)
+        btnSpeedAuto = findViewById(R.id.btnSpeedAuto)
+        speedInfo = findViewById(R.id.speedInfo)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -185,6 +199,26 @@ class MainActivity : AppCompatActivity() {
             }
         })
         anim.start()
+    }
+
+    // Carte Scripts : affiche ou masque la liste des scripts
+    private fun basculerScripts() {
+        val visible = scriptsPanel.visibility == View.VISIBLE
+        scriptsPanel.visibility = if (visible) View.GONE else View.VISIBLE
+        btnScripts.text = if (visible) "Afficher" else "Masquer"
+    }
+
+    // Carte Vitesse : change la vitesse affichée (Haute vitesse reste désactivée)
+    private fun choisirVitesse(nom: String) {
+        vitesse = nom
+        speedInfo.text = if (nom == "Prudente") {
+            "Prudente · délais longs, protège le compte"
+        } else {
+            "Auto · délais moyens, équilibré"
+        }
+        btnSpeedPrudent.setBackgroundResource(if (nom == "Prudente") R.drawable.tab_selected else R.drawable.btn_bg)
+        btnSpeedAuto.setBackgroundResource(if (nom == "Auto") R.drawable.tab_selected else R.drawable.btn_bg)
+        log("Vitesse : $nom")
     }
 
     private fun majAffichage() {

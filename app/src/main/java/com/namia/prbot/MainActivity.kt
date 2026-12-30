@@ -1,19 +1,20 @@
 package com.namia.prbot
 
 import android.Manifest
-import android.net.Uri
-import java.security.MessageDigest
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -22,6 +23,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +31,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,55 +41,62 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dashboard: View
     private lateinit var webView: WebView
     private lateinit var statusText: TextView
-    private lateinit var countersText: TextView
+    private lateinit var tachesText: TextView
+    private lateinit var valideText: TextView
+    private lateinit var refuseText: TextView
+    private lateinit var priseText: TextView
+    private lateinit var gainText: TextView
     private lateinit var durationText: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var progressText: TextView
-    private lateinit var consoleText: TextView
-    private lateinit var consoleScroll: ScrollView
-    private lateinit var btnStart: Button
+    private lateinit var btnDemarrer: Button
     private lateinit var btnPause: Button
     private lateinit var btnStop: Button
-    private lateinit var splash: View
-    private lateinit var splashBar: ProgressBar
+    private lateinit var btnRefresh: Button
+    private lateinit var tabPR: Button
+    private lateinit var tabIG: Button
     private lateinit var btnScripts: Button
     private lateinit var scriptsPanel: View
     private lateinit var btnSpeedPrudent: Button
-    private lateinit var btnSpeedAuto: Button
+    private lateinit var btnSpeedNormal: Button
     private lateinit var speedInfo: TextView
-    private var vitesse = "Prudente"
     private lateinit var connexionText: TextView
-    private lateinit var historiqueText: TextView
-    private val historique = mutableListOf<String>()
+    private lateinit var btnApropos: Button
+    private lateinit var btnBulle: Button
+    private lateinit var bulleText: TextView
     private lateinit var pageAccueil: View
     private lateinit var pageScripts: View
     private lateinit var pageMessages: View
-    private lateinit var pageHistorique: View
     private lateinit var pageConsole: View
     private lateinit var btnNavAccueil: Button
     private lateinit var btnNavScripts: Button
     private lateinit var btnNavMessages: Button
-    private lateinit var btnNavHistorique: Button
     private lateinit var btnNavConsole: Button
     private lateinit var messagesText: TextView
-    private val messages = mutableListOf<String>()
+    private lateinit var consoleText: TextView
+    private lateinit var consoleScroll: ScrollView
+    private lateinit var splash: View
+    private lateinit var splashBar: ProgressBar
     private lateinit var activation: View
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
     private lateinit var btnActiver: Button
-    private var essaisRates = 0
     private lateinit var majText: TextView
-    private lateinit var versionText: TextView
     private lateinit var btnVerifierMaj: Button
     private lateinit var btnTelecharger: Button
-    private var lienMaj: String? = null
 
     private var running = false
     private var paused = false
     private var validees = 0
+    private var refusees = 0
+    private var prises = 0
     private var gainTotal = 0.0
     private var debut = 0L
     private var dernierRetour = 0L
+    private var vitesse = "Prudente"
+    private var essaisRates = 0
+    private var lienMaj: String? = null
+    private val messages = mutableListOf<String>()
 
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
@@ -105,38 +115,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         lierVues()
         configurerWebView()
-        demarrerSplash()
-
-        btnStart.setOnClickListener { demarrer() }
-        btnPause.setOnClickListener { basculerPause() }
-        btnStop.setOnClickListener { arreter() }
-        btnScripts.setOnClickListener { basculerScripts() }
-        btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
-        btnSpeedAuto.setOnClickListener { choisirVitesse("Auto") }
-        btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
-        btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
-        btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
-        btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
-        btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
-        btnActiver.setOnClickListener { verifierCode() }
-        versionText.text = "Version $VERSION_ACTUELLE · build $BUILD_ACTUEL"
-        btnVerifierMaj.setOnClickListener { verifierMiseAJour() }
-        btnTelecharger.setOnClickListener {
-            lienMaj?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
-        }
-        findViewById<Button>(R.id.btnRefresh).setOnClickListener {
-            if (webView.visibility == View.VISIBLE) webView.reload()
-            else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
-        }
-        findViewById<Button>(R.id.btnQuit).setOnClickListener {
-            arreter()
-            finishAffinity()
-        }
-        findViewById<Button>(R.id.tabPR).setOnClickListener { afficherWeb(PR_URL) }
-        findViewById<Button>(R.id.tabIG).setOnClickListener { afficherWeb(IG_URL) }
-
+        ecouter()
+        choisirVitesse("Prudente")
         majAffichage()
+        majConnexion()
+        majBulle()
+        demarrerSplash()
         handler.post(tick)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        majBulle()
     }
 
     override fun onDestroy() {
@@ -148,44 +138,66 @@ class MainActivity : AppCompatActivity() {
         dashboard = findViewById(R.id.dashboard)
         webView = findViewById(R.id.webview)
         statusText = findViewById(R.id.statusText)
-        countersText = findViewById(R.id.countersText)
+        tachesText = findViewById(R.id.tachesText)
+        valideText = findViewById(R.id.valideText)
+        refuseText = findViewById(R.id.refuseText)
+        priseText = findViewById(R.id.priseText)
+        gainText = findViewById(R.id.gainText)
         durationText = findViewById(R.id.durationText)
         progressBar = findViewById(R.id.progressBar)
         progressText = findViewById(R.id.progressText)
-        consoleText = findViewById(R.id.consoleText)
-        consoleScroll = findViewById(R.id.consoleScroll)
-        btnStart = findViewById(R.id.btnStart)
+        btnDemarrer = findViewById(R.id.btnDemarrer)
         btnPause = findViewById(R.id.btnPause)
         btnStop = findViewById(R.id.btnStop)
-        progressBar.max = OBJECTIF
-        splash = findViewById(R.id.splash)
-        splashBar = findViewById(R.id.splashBar)
+        btnRefresh = findViewById(R.id.btnRefresh)
+        tabPR = findViewById(R.id.tabPR)
+        tabIG = findViewById(R.id.tabIG)
         btnScripts = findViewById(R.id.btnScripts)
         scriptsPanel = findViewById(R.id.scriptsPanel)
         btnSpeedPrudent = findViewById(R.id.btnSpeedPrudent)
-        btnSpeedAuto = findViewById(R.id.btnSpeedAuto)
+        btnSpeedNormal = findViewById(R.id.btnSpeedNormal)
         speedInfo = findViewById(R.id.speedInfo)
         connexionText = findViewById(R.id.connexionText)
-        historiqueText = findViewById(R.id.historiqueText)
+        btnApropos = findViewById(R.id.btnApropos)
+        btnBulle = findViewById(R.id.btnBulle)
+        bulleText = findViewById(R.id.bulleText)
         pageAccueil = findViewById(R.id.pageAccueil)
         pageScripts = findViewById(R.id.pageScripts)
         pageMessages = findViewById(R.id.pageMessages)
-        pageHistorique = findViewById(R.id.pageHistorique)
         pageConsole = findViewById(R.id.pageConsole)
         btnNavAccueil = findViewById(R.id.btnNavAccueil)
         btnNavScripts = findViewById(R.id.btnNavScripts)
         btnNavMessages = findViewById(R.id.btnNavMessages)
-        btnNavHistorique = findViewById(R.id.btnNavHistorique)
         btnNavConsole = findViewById(R.id.btnNavConsole)
         messagesText = findViewById(R.id.messagesText)
+        consoleText = findViewById(R.id.consoleText)
+        consoleScroll = findViewById(R.id.consoleScroll)
+        splash = findViewById(R.id.splash)
+        splashBar = findViewById(R.id.splashBar)
         activation = findViewById(R.id.activation)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
         btnActiver = findViewById(R.id.btnActiver)
-        majText = findViewById(R.id.majText)
-        versionText = findViewById(R.id.versionText)
-        btnVerifierMaj = findViewById(R.id.btnVerifierMaj)
-        btnTelecharger = findViewById(R.id.btnTelecharger)
+        progressBar.max = OBJECTIF
+    }
+
+    private fun ecouter() {
+        btnDemarrer.setOnClickListener { demarrer() }
+        btnPause.setOnClickListener { basculerPause() }
+        btnStop.setOnClickListener { arreter() }
+        btnRefresh.setOnClickListener { actualiserSite() }
+        tabPR.setOnClickListener { afficherWeb(PR_URL) }
+        tabIG.setOnClickListener { afficherWeb(IG_URL) }
+        btnScripts.setOnClickListener { basculerScripts() }
+        btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
+        btnSpeedNormal.setOnClickListener { choisirVitesse("Normal") }
+        btnApropos.setOnClickListener { afficherApropos() }
+        btnBulle.setOnClickListener { autoriserBulle() }
+        btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
+        btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
+        btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
+        btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
+        btnActiver.setOnClickListener { verifierCode() }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -198,7 +210,6 @@ class MainActivity : AppCompatActivity() {
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
-                // Le script est réinjecté à chaque page tant que le bot tourne
                 if (running && !paused) view?.evaluateJavascript(SCRIPT_BOT, null)
             }
         }
@@ -212,8 +223,19 @@ class MainActivity : AppCompatActivity() {
         if (!(webView.url ?: "").contains(hote)) webView.loadUrl(url)
     }
 
+    // Bouton Actualiser : recharge le site (PR.SOCIAL ou Instagram) sans quitter le tableau de bord
+    private fun actualiserSite() {
+        val actuel = webView.url ?: ""
+        val cible = if (actuel.contains("instagram")) IG_URL else PR_URL
+        webView.loadUrl(cible)
+        log("Actualisation de " + (if (cible == IG_URL) "Instagram" else "PR.SOCIAL"))
+    }
+
     private fun demarrer() {
-        if (running) return
+        if (running) {
+            log("Le bot est déjà en marche")
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             demandePermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -241,7 +263,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun arreter() {
-        if (!running) return
+        if (!running) {
+            log("Le bot est déjà arrêté")
+            return
+        }
         running = false
         paused = false
         webView.evaluateJavascript("window.__namiaStop = true;", null)
@@ -250,6 +275,190 @@ class MainActivity : AppCompatActivity() {
         log("Bot arrêté")
         ajouterMessage("info", "Bot arrêté")
         majAffichage()
+    }
+
+    private fun majAffichage() {
+        statusText.text = when {
+            !running -> "Bot : Arrêté"
+            paused -> "Bot : En pause"
+            else -> "Bot : En cours"
+        }
+        tachesText.text = (validees + refusees + prises).toString()
+        valideText.text = validees.toString()
+        refuseText.text = refusees.toString()
+        priseText.text = prises.toString()
+        gainText.text = "\$" + String.format(Locale.US, "%.4f", gainTotal)
+        progressBar.progress = minOf(validees, OBJECTIF)
+        progressText.text = "$validees / $OBJECTIF"
+        btnPause.text = if (paused) "▶ Reprendre" else "⏸ Pause"
+        btnPause.isEnabled = running
+    }
+
+    private fun majDuree() {
+        val secondes = (System.currentTimeMillis() - debut) / 1000
+        durationText.text = String.format(Locale.US, "⏱ Durée : %02d:%02d", secondes / 60, secondes % 60)
+    }
+
+    private fun log(message: String) {
+        val heure = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
+        consoleText.append("[$heure] $message\n")
+        if (consoleText.length() > 20000) {
+            consoleText.text = consoleText.text.toString().takeLast(10000)
+        }
+        consoleScroll.post { consoleScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    // Page Messages : tout l'historique (validées, refusées, déjà prises, infos)
+    private fun ajouterMessage(type: String, texte: String) {
+        val heure = SimpleDateFormat("dd/MM HH:mm", Locale.FRANCE).format(Date())
+        val emoji = when (type) {
+            "validee" -> "✅"
+            "refusee" -> "❌"
+            "prise" -> "⏭"
+            "erreur" -> "⚠️"
+            else -> "ℹ️"
+        }
+        messages.add(0, "$heure $emoji $texte")
+        if (messages.size > 50) messages.removeAt(messages.size - 1)
+        messagesText.text = messages.joinToString("\n")
+    }
+
+    private fun basculerScripts() {
+        val visible = scriptsPanel.visibility == View.VISIBLE
+        scriptsPanel.visibility = if (visible) View.GONE else View.VISIBLE
+        btnScripts.text = if (visible) "Afficher" else "Masquer"
+    }
+
+    // Vitesse : Prudente (bleu) ou Normal (vert). Haute vitesse reste désactivée (rouge).
+    private fun choisirVitesse(nom: String) {
+        vitesse = nom
+        speedInfo.text = if (nom == "Prudente") {
+            "🐢 Une tâche à la fois · environ 3 min par tâche"
+        } else {
+            "⚖️ Rythme équilibré · environ 2 min par tâche"
+        }
+        btnSpeedPrudent.setBackgroundResource(if (nom == "Prudente") R.drawable.tab_selected else R.drawable.btn_bg)
+        btnSpeedNormal.setBackgroundResource(if (nom == "Normal") R.drawable.btn_start else R.drawable.btn_bg)
+        log("Vitesse : $nom")
+    }
+
+    // Connexion : Wi-Fi ou 4G, avec le débit estimé par le système
+    private fun majConnexion() {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        if (caps == null) {
+            connexionText.text = "❌ Hors ligne"
+            return
+        }
+        val mbps = caps.linkDownstreamBandwidthKbps / 1000
+        val debit = if (mbps > 0) " · environ $mbps Mb/s" else ""
+        connexionText.text = when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "📶 Wi-Fi$debit"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "📱 4G$debit"
+            else -> "🌐 Connecté$debit"
+        }
+    }
+
+    // Bulle flottante : autorisation seulement pour l'instant
+    private fun majBulle() {
+        if (Settings.canDrawOverlays(this)) {
+            btnBulle.text = "✅ Autorisée"
+            bulleText.text = "Bulle autorisée : elle pourra s'afficher hors de l'app."
+        } else {
+            btnBulle.text = "Autoriser"
+            bulleText.text = "Autorisation requise pour afficher hors de l'app."
+        }
+    }
+
+    private fun autoriserBulle() {
+        if (Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Bulle déjà autorisée", Toast.LENGTH_SHORT).show()
+        } else {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+    }
+
+    // Fenêtre « À propos » : infos, version et mise à jour
+    private fun afficherApropos() {
+        val contenu = LinearLayout(this)
+        contenu.orientation = LinearLayout.VERTICAL
+        contenu.setPadding(48, 32, 48, 16)
+
+        fun texte(t: String): TextView {
+            val tv = TextView(this)
+            tv.text = t
+            tv.textSize = 14f
+            tv.setPadding(0, 8, 0, 8)
+            return tv
+        }
+
+        contenu.addView(texte("Namia PR Bot"))
+        contenu.addView(texte("Développé par Namia"))
+        contenu.addView(texte("Version $VERSION_ACTUELLE · build $BUILD_ACTUEL"))
+        contenu.addView(texte("Sites : PR.SOCIAL (actif) · Instagram et Turbo Abonnés (bientôt)"))
+        majText = texte("Mise à jour : non vérifiée")
+        contenu.addView(majText)
+
+        btnVerifierMaj = Button(this)
+        btnVerifierMaj.text = "🔄 Vérifier la mise à jour"
+        btnVerifierMaj.setOnClickListener { verifierMiseAJour() }
+        contenu.addView(btnVerifierMaj)
+
+        btnTelecharger = Button(this)
+        btnTelecharger.text = "⬇️ Télécharger la nouvelle version"
+        btnTelecharger.visibility = View.GONE
+        btnTelecharger.setOnClickListener {
+            lienMaj?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+        }
+        contenu.addView(btnTelecharger)
+
+        AlertDialog.Builder(this)
+            .setTitle("ℹ️ À propos")
+            .setView(contenu)
+            .setPositiveButton("Fermer", null)
+            .show()
+    }
+
+    // Lit version.json sur GitHub, en arrière-plan, et compare les numéros de build
+    private fun verifierMiseAJour() {
+        majText.text = "Vérification..."
+        lienMaj = null
+        btnTelecharger.visibility = View.GONE
+        Thread {
+            try {
+                val connexion = java.net.URL(URL_VERSION).openConnection() as java.net.HttpURLConnection
+                connexion.connectTimeout = 8000
+                connexion.readTimeout = 8000
+                val json = org.json.JSONObject(connexion.inputStream.bufferedReader().use { it.readText() })
+                connexion.disconnect()
+                val buildDistant = json.getInt("build")
+                val nomDistant = json.optString("version", "")
+                val lien = json.optString("url", "")
+                runOnUiThread {
+                    if (buildDistant > BUILD_ACTUEL) {
+                        majText.text = "Nouvelle version disponible : $nomDistant (build $buildDistant)"
+                        ajouterMessage("info", "Nouvelle version disponible : $nomDistant")
+                        if (lien.isNotEmpty()) {
+                            lienMaj = lien
+                            btnTelecharger.visibility = View.VISIBLE
+                        }
+                    } else {
+                        majText.text = "Application à jour (build $BUILD_ACTUEL)"
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { majText.text = "Vérification impossible (vérifie la connexion)" }
+            }
+        }.start()
+    }
+
+    // Barre du bas : affiche une page et met en évidence son bouton
+    private fun afficherPage(page: View, bouton: Button) {
+        listOf(pageAccueil, pageScripts, pageMessages, pageConsole).forEach { it.visibility = View.GONE }
+        page.visibility = View.VISIBLE
+        listOf(btnNavAccueil, btnNavScripts, btnNavMessages, btnNavConsole)
+            .forEach { it.setBackgroundResource(R.drawable.btn_bg) }
+        bouton.setBackgroundResource(R.drawable.tab_selected)
     }
 
     // Écran d'accueil : une barre qui se remplit en 3 secondes, puis fondu vers le tableau de bord
@@ -266,69 +475,6 @@ class MainActivity : AppCompatActivity() {
             }
         })
         anim.start()
-    }
-
-    // Carte Scripts : affiche ou masque la liste des scripts
-    private fun basculerScripts() {
-        val visible = scriptsPanel.visibility == View.VISIBLE
-        scriptsPanel.visibility = if (visible) View.GONE else View.VISIBLE
-        btnScripts.text = if (visible) "Afficher" else "Masquer"
-    }
-
-    // Carte Vitesse : change la vitesse affichée (Haute vitesse reste désactivée)
-    private fun choisirVitesse(nom: String) {
-        vitesse = nom
-        speedInfo.text = if (nom == "Prudente") {
-            "Prudente · délais longs, protège le compte"
-        } else {
-            "Auto · délais moyens, équilibré"
-        }
-        btnSpeedPrudent.setBackgroundResource(if (nom == "Prudente") R.drawable.tab_selected else R.drawable.btn_bg)
-        btnSpeedAuto.setBackgroundResource(if (nom == "Auto") R.drawable.tab_selected else R.drawable.btn_bg)
-        log("Vitesse : $nom")
-    }
-
-    // Carte Connexion : Wi-Fi, données mobiles ou hors ligne
-    private fun majConnexion() {
-        val cm = getSystemService(ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-        connexionText.text = when {
-            caps == null -> "Hors ligne"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Connecté · Wi-Fi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Connecté · 4G / données mobiles"
-            else -> "Connecté"
-        }
-    }
-
-    // Carte Historique : les 10 dernières tâches validées
-    private fun ajouterHistorique(gain: Double) {
-        val heure = SimpleDateFormat("dd/MM HH:mm", Locale.FRANCE).format(Date())
-        historique.add(0, "$heure · PR.SOCIAL · +\$" + String.format(Locale.US, "%.4f", gain))
-        if (historique.size > 10) historique.removeAt(historique.size - 1)
-        historiqueText.text = historique.joinToString("\n")
-    }
-
-    // Barre du bas : affiche une page et met en évidence son bouton
-    private fun afficherPage(page: View, bouton: Button) {
-        listOf(pageAccueil, pageScripts, pageMessages, pageHistorique, pageConsole)
-            .forEach { it.visibility = View.GONE }
-        page.visibility = View.VISIBLE
-        listOf(btnNavAccueil, btnNavScripts, btnNavMessages, btnNavHistorique, btnNavConsole)
-            .forEach { it.setBackgroundResource(R.drawable.btn_bg) }
-        bouton.setBackgroundResource(R.drawable.tab_selected)
-    }
-
-    // Page Messages : événements du bot (info, validée, erreur)
-    private fun ajouterMessage(type: String, texte: String) {
-        val heure = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
-        val repere = when (type) {
-            "erreur" -> "[ERREUR]"
-            "validee" -> "[OK]"
-            else -> "[INFO]"
-        }
-        messages.add(0, "$heure $repere $texte")
-        if (messages.size > 30) messages.removeAt(messages.size - 1)
-        messagesText.text = messages.joinToString("\n")
     }
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
@@ -366,87 +512,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Lit version.json sur GitHub, en arrière-plan, et compare les numéros de build
-    private fun verifierMiseAJour() {
-        majText.text = "Vérification..."
-        lienMaj = null
-        btnTelecharger.visibility = View.GONE
-        Thread {
-            try {
-                val connexion = java.net.URL(URL_VERSION).openConnection() as java.net.HttpURLConnection
-                connexion.connectTimeout = 8000
-                connexion.readTimeout = 8000
-                val json = org.json.JSONObject(connexion.inputStream.bufferedReader().use { it.readText() })
-                connexion.disconnect()
-                val buildDistant = json.getInt("build")
-                val nomDistant = json.optString("version", "")
-                val lien = json.optString("url", "")
-                runOnUiThread {
-                    if (buildDistant > BUILD_ACTUEL) {
-                        majText.text = "Nouvelle version disponible : $nomDistant (build $buildDistant)"
-                        ajouterMessage("info", "Nouvelle version disponible : $nomDistant")
-                        if (lien.isNotEmpty()) {
-                            lienMaj = lien
-                            btnTelecharger.visibility = View.VISIBLE
-                        }
-                    } else {
-                        majText.text = "Application à jour (build $BUILD_ACTUEL)"
-                    }
-                }
-            } catch (e: Exception) {
-                runOnUiThread { majText.text = "Vérification impossible (vérifie la connexion)" }
-            }
-        }.start()
-    }
-
-    private fun majAffichage() {
-        statusText.text = when {
-            !running -> "Bot : Arrêté"
-            paused -> "Bot : En pause"
-            else -> "Bot : En cours"
-        }
-        countersText.text = "Tâches validées : $validees · Gain estimé : $" +
-            String.format(Locale.US, "%.4f", gainTotal)
-        progressBar.progress = minOf(validees, OBJECTIF)
-        progressText.text = "$validees / $OBJECTIF"
-        btnPause.text = if (paused) "Reprendre" else "Pause"
-        btnStart.isEnabled = !running
-        btnPause.isEnabled = running
-        btnStop.isEnabled = running
-    }
-
-    private fun majDuree() {
-        val secondes = (System.currentTimeMillis() - debut) / 1000
-        durationText.text = String.format(Locale.US, "Durée : %02d:%02d", secondes / 60, secondes % 60)
-    }
-
-    private fun log(message: String) {
-        val heure = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
-        consoleText.append("[$heure] $message\n")
-        if (consoleText.length() > 20000) {
-            consoleText.text = consoleText.text.toString().takeLast(10000)
-        }
-        consoleScroll.post { consoleScroll.fullScroll(View.FOCUS_DOWN) }
-    }
-
-    // Double appui sur Retour : revient au tableau de bord (la page reste chargée)
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (webView.visibility != View.VISIBLE) {
-            super.onBackPressed()
-            return
-        }
-        val maintenant = System.currentTimeMillis()
-        if (maintenant - dernierRetour < 1500) {
-            webView.visibility = View.GONE
-            dashboard.visibility = View.VISIBLE
-            dernierRetour = 0L
-        } else {
-            dernierRetour = maintenant
-            Toast.makeText(this, "Appuie encore pour revenir au tableau de bord", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     // Reçoit les messages du script injecté dans la page
     inner class Pont {
         @JavascriptInterface
@@ -459,10 +524,27 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 validees++
                 gainTotal += gain
-                ajouterHistorique(gain)
                 ajouterMessage("validee", "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
                 majAffichage()
                 if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
+            }
+        }
+
+        @JavascriptInterface
+        fun onRefus() {
+            runOnUiThread {
+                refusees++
+                ajouterMessage("refusee", "Tâche refusée")
+                majAffichage()
+            }
+        }
+
+        @JavascriptInterface
+        fun onPrise() {
+            runOnUiThread {
+                prises++
+                ajouterMessage("prise", "Tâche déjà prise ou TP")
+                majAffichage()
             }
         }
     }
@@ -479,6 +561,8 @@ class MainActivity : AppCompatActivity() {
         private const val PREF = "namia_prefs"
         private const val MAX_ESSAIS = 5
         private const val DELAI_BLOCAGE = 60000L
+        private const val USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
 
         // Empreintes SHA-256 des codes d'activation (une par ligne, sans les codes en clair)
         private val EMPREINTES = setOf<String>(
@@ -488,11 +572,7 @@ class MainActivity : AppCompatActivity() {
             "ccd534102d99d9bfdf1d16e6b3a83fd69531ec84f03abe397e1c1ff3665dbe04",
             "1f6ae9b694a1e870826ed45e048f5a2068827c1378ca46221040ab2965515128",
         )
-        private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
 
-        // Script injecté dans la page. Pour l'instant : boucle de contrôle (arrêt, pause).
-        // La logique réelle du bot (tâches, abonnement, validation) sera ajoutée à l'étape suivante.
         private const val SCRIPT_BOT = """
 (function () {
   if (window.__namiaRunning) { window.__namiaStop = false; return; }

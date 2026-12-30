@@ -35,6 +35,7 @@
                         android:padding="8dp">
 
                         <Button
+            android:fontFamily="serif"
                             android:id="@+id/tabPR"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -45,6 +46,7 @@
                             android:textColor="#e5f0ff" />
 
                         <Button
+            android:fontFamily="serif"
                             android:id="@+id/tabIG"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -63,15 +65,37 @@
                         android:background="@drawable/card_bg"
                         android:orientation="vertical"
                         android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/statusText"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Bot : Arrêté"
-                            android:textColor="#e5f0ff"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+            android:fontFamily="serif"
+                                android:id="@+id/statusText"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Bot : Arrêté"
+                                android:textColor="#e5f0ff"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <Button
+            android:fontFamily="serif"
+                                android:id="@+id/btnLancer"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/btn_vert"
+                                android:paddingStart="20dp"
+                                android:paddingEnd="20dp"
+                                android:text="▶ Lancer"
+                                android:textAllCaps="false"
+                                android:textColor="#0b1220"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <ProgressBar
                             android:id="@+id/progressBar"
@@ -83,6 +107,7 @@
                             android:progress="0" />
 
                         <TextView
+            android:fontFamily="serif"
                             android:id="@+id/progressText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -108,6 +133,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -116,6 +142,7 @@
                                 android:textSize="15sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:id="@+id/tachesText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -124,14 +151,6 @@
                                 android:textColor="#e5f0ff"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
-
-                            <Button
-                                android:id="@+id/btnDemarrer"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/btn_start"
-                                android:text="▶ Démarrer"
-                                android:textColor="#ffffff" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -141,6 +160,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -149,6 +169,7 @@
                                 android:textSize="15sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:id="@+id/valideText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -165,6 +186,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -173,6 +195,7 @@
                                 android:textSize="15sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:id="@+id/refuseText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -189,6 +212,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -197,6 +221,7 @@
                                 android:textSize="15sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:id="@+id/priseText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -213,6 +238,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -221,6 +247,7 @@
                                 android:textSize="15sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:id="@+id/gainText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -231,6 +258,7 @@
                         </LinearLayout>
 
                         <TextView
+            android:fontFamily="serif"
                             android:id="@+id/durationText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -240,53 +268,7 @@
                             android:textSize="14sp" />
                     </LinearLayout>
 
-                    <!-- Pause, arrêt et actualisation -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <Button
-                                android:id="@+id/btnPause"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:enabled="false"
-                                android:text="⏸ Pause"
-                                android:textColor="#e5f0ff" />
-
-                            <Button
-                                android:id="@+id/btnStop"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/btn_stop"
-                                android:text="⏹ Arrêter"
-                                android:textColor="#ffffff" />
-                        </LinearLayout>
-
-                        <Button
-                            android:id="@+id/btnRefresh"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_margin="3dp"
-                            android:background="@drawable/btn_bg"
-                            android:text="🔄 Actualiser le site"
-                            android:textColor="#e5f0ff" />
-                    </LinearLayout>
-
-                    <!-- Vitesse -->
+<!-- Vitesse -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -296,6 +278,7 @@
                         android:padding="12dp">
 
                         <TextView
+            android:fontFamily="serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="⚡ Vitesse du bot"
@@ -304,6 +287,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+            android:fontFamily="serif"
                             android:id="@+id/speedInfo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -318,6 +302,7 @@
                             android:orientation="horizontal">
 
                             <Button
+            android:fontFamily="serif"
                                 android:id="@+id/btnSpeedPrudent"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -328,6 +313,7 @@
                                 android:textColor="#e5f0ff" />
 
                             <Button
+            android:fontFamily="serif"
                                 android:id="@+id/btnSpeedNormal"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -338,6 +324,7 @@
                                 android:textColor="#e5f0ff" />
 
                             <Button
+            android:fontFamily="serif"
                                 android:id="@+id/btnSpeedHaute"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -346,7 +333,7 @@
                                 android:background="@drawable/btn_bg"
                                 android:enabled="false"
                                 android:text="🚀 Haute vitesse"
-                                android:textColor="#ef4444" />
+                                android:textColor="#F87171" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -360,6 +347,7 @@
                         android:padding="12dp">
 
                         <TextView
+            android:fontFamily="serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🌐 Connexion"
@@ -368,6 +356,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+            android:fontFamily="serif"
                             android:id="@+id/connexionText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -387,6 +376,7 @@
                         android:padding="12dp">
 
                         <TextView
+            android:fontFamily="serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🫧 Bulle flottante externe"
@@ -395,6 +385,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+            android:fontFamily="serif"
                             android:id="@+id/bulleText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -403,6 +394,7 @@
                             android:textSize="13sp" />
 
                         <Button
+            android:fontFamily="serif"
                             android:id="@+id/btnBulle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -414,6 +406,7 @@
 
                     <!-- À propos : ouvre une fenêtre -->
                     <Button
+            android:fontFamily="serif"
                         android:id="@+id/btnApropos"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -450,6 +443,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -459,6 +453,7 @@
                                 android:textStyle="bold" />
 
                             <Button
+            android:fontFamily="serif"
                                 android:id="@+id/btnScripts"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -476,6 +471,7 @@
                             android:visibility="gone">
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="🟢 PR.SOCIAL · Actif"
@@ -483,6 +479,7 @@
                                 android:textSize="14sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
@@ -491,6 +488,7 @@
                                 android:textSize="14sp" />
 
                             <TextView
+            android:fontFamily="serif"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
@@ -522,6 +520,7 @@
                         android:padding="12dp">
 
                         <TextView
+            android:fontFamily="serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="💬 Messages"
@@ -562,6 +561,7 @@
                         android:padding="12dp">
 
                         <TextView
+            android:fontFamily="serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🖥 Console"
@@ -599,6 +599,7 @@
             android:padding="6dp">
 
             <Button
+            android:fontFamily="serif"
                 android:id="@+id/btnNavAccueil"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -610,6 +611,7 @@
                 android:textSize="11sp" />
 
             <Button
+            android:fontFamily="serif"
                 android:id="@+id/btnNavScripts"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -621,6 +623,7 @@
                 android:textSize="11sp" />
 
             <Button
+            android:fontFamily="serif"
                 android:id="@+id/btnNavMessages"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -632,6 +635,7 @@
                 android:textSize="11sp" />
 
             <Button
+            android:fontFamily="serif"
                 android:id="@+id/btnNavConsole"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -661,6 +665,7 @@
         android:visibility="gone">
 
         <Button
+            android:fontFamily="serif"
             android:id="@+id/btnValiderConnexion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -727,6 +732,7 @@
                 </LinearLayout>
 
                 <TextView
+            android:fontFamily="serif"
                     android:id="@+id/badgePret"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -747,6 +753,7 @@
                 android:textStyle="bold" />
 
             <TextView
+            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -815,6 +822,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+            android:fontFamily="serif"
                         android:id="@+id/statutPR"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -825,6 +833,7 @@
                 </LinearLayout>
 
                 <Button
+            android:fontFamily="serif"
                     android:id="@+id/btnConnPR"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -867,6 +876,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+            android:fontFamily="serif"
                         android:id="@+id/statutIG"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -877,6 +887,7 @@
                 </LinearLayout>
 
                 <Button
+            android:fontFamily="serif"
                     android:id="@+id/btnConnIG"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -887,6 +898,7 @@
 
             <!-- Multi-compte : pas encore actif (gris) -->
             <Button
+            android:fontFamily="serif"
                 android:id="@+id/btnMulti"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -922,6 +934,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+            android:fontFamily="serif"
                         android:id="@+id/bulleOnbStatut"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -938,6 +951,7 @@
             </LinearLayout>
 
             <TextView
+            android:fontFamily="serif"
                 android:id="@+id/avertissementOnb"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -947,6 +961,7 @@
                 android:visibility="gone" />
 
             <TextView
+            android:fontFamily="serif"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -996,6 +1011,7 @@
             android:padding="24dp">
 
             <TextView
+            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Créer un nom d'utilisateur"
@@ -1004,6 +1020,7 @@
                 android:textStyle="bold" />
 
             <EditText
+            android:fontFamily="serif"
                 android:id="@+id/pseudoInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -1017,6 +1034,7 @@
                 android:textColorHint="#64748b" />
 
             <TextView
+            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
@@ -1026,6 +1044,7 @@
                 android:textStyle="bold" />
 
             <EditText
+            android:fontFamily="serif"
                 android:id="@+id/codeInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -1039,6 +1058,7 @@
                 android:textColorHint="#64748b" />
 
             <TextView
+            android:fontFamily="serif"
                 android:id="@+id/erreurText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -1049,6 +1069,7 @@
 
         <!-- Petit message en bas : contact -->
         <TextView
+            android:fontFamily="serif"
             android:id="@+id/contactText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -1093,6 +1114,7 @@
                 android:textSize="14sp" />
 
             <TextView
+            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

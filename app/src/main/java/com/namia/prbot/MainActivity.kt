@@ -22,6 +22,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.graphics.Typeface
 import android.widget.Switch
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -60,10 +61,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var durationText: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var progressText: TextView
-    private lateinit var btnDemarrer: Button
-    private lateinit var btnPause: Button
-    private lateinit var btnStop: Button
-    private lateinit var btnRefresh: Button
+    private lateinit var btnLancer: Button
     private lateinit var tabPR: Button
     private lateinit var tabIG: Button
     private lateinit var btnScripts: Button
@@ -175,10 +173,7 @@ class MainActivity : AppCompatActivity() {
         durationText = findViewById(R.id.durationText)
         progressBar = findViewById(R.id.progressBar)
         progressText = findViewById(R.id.progressText)
-        btnDemarrer = findViewById(R.id.btnDemarrer)
-        btnPause = findViewById(R.id.btnPause)
-        btnStop = findViewById(R.id.btnStop)
-        btnRefresh = findViewById(R.id.btnRefresh)
+        btnLancer = findViewById(R.id.btnLancer)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
         btnScripts = findViewById(R.id.btnScripts)
@@ -226,10 +221,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun ecouter() {
-        btnDemarrer.setOnClickListener { demarrer() }
-        btnPause.setOnClickListener { basculerPause() }
-        btnStop.setOnClickListener { arreter() }
-        btnRefresh.setOnClickListener { actualiserSite() }
+        btnLancer.setOnClickListener { if (running) arreter() else demarrer() }
         tabPR.setOnClickListener { afficherWeb(PR_URL) }
         tabIG.setOnClickListener { afficherWeb(IG_URL) }
         btnScripts.setOnClickListener { basculerScripts() }
@@ -360,14 +352,6 @@ class MainActivity : AppCompatActivity() {
         if (!(webView.url ?: "").contains(hote)) webView.loadUrl(url)
     }
 
-    // Bouton Actualiser : recharge le site (PR.SOCIAL ou Instagram) sans quitter le tableau de bord
-    private fun actualiserSite() {
-        val actuel = webView.url ?: ""
-        val cible = if (actuel.contains("instagram")) IG_URL else PR_URL
-        webView.loadUrl(cible)
-        log("Actualisation de " + (if (cible == IG_URL) "Instagram" else "PR.SOCIAL"))
-    }
-
     private fun demarrer() {
         if (running) {
             log("Le bot est déjà en marche")
@@ -385,17 +369,6 @@ class MainActivity : AppCompatActivity() {
         else webView.evaluateJavascript(SCRIPT_BOT, null)
         log("Bot démarré")
         ajouterMessage("info", "Bot démarré")
-        majAffichage()
-    }
-
-    private fun basculerPause() {
-        if (!running) return
-        paused = !paused
-        webView.evaluateJavascript("window.__namiaPause = $paused;", null)
-        val texte = if (paused) "Bot en pause" else "Bot en marche"
-        BotService.mettreAJour(this, texte)
-        log(texte)
-        ajouterMessage("info", texte)
         majAffichage()
     }
 
@@ -427,8 +400,14 @@ class MainActivity : AppCompatActivity() {
         gainText.text = "\$" + String.format(Locale.US, "%.4f", gainTotal)
         progressBar.progress = minOf(validees, OBJECTIF)
         progressText.text = "$validees / $OBJECTIF"
-        btnPause.text = if (paused) "▶ Reprendre" else "⏸ Pause"
-        btnPause.isEnabled = running
+        if (running) {
+            btnLancer.text = "■ Arrêter"
+            btnLancer.setBackgroundResource(R.drawable.btn_rouge_clair)
+        } else {
+            btnLancer.text = "▶ Lancer"
+            btnLancer.setBackgroundResource(R.drawable.btn_vert)
+        }
+        btnLancer.setTextColor(FOND)
     }
 
     private fun majDuree() {
@@ -474,8 +453,10 @@ class MainActivity : AppCompatActivity() {
         } else {
             "⚖️ Rythme équilibré · environ 2 min par tâche"
         }
-        btnSpeedPrudent.setBackgroundResource(if (nom == "Prudente") R.drawable.tab_selected else R.drawable.btn_bg)
-        btnSpeedNormal.setBackgroundResource(if (nom == "Normal") R.drawable.btn_start else R.drawable.btn_bg)
+        btnSpeedPrudent.setBackgroundResource(if (nom == "Prudente") R.drawable.btn_bleu_clair else R.drawable.btn_bg)
+        btnSpeedPrudent.setTextColor(if (nom == "Prudente") FOND else 0xFFE5F0FF.toInt())
+        btnSpeedNormal.setBackgroundResource(if (nom == "Normal") R.drawable.btn_vert else R.drawable.btn_bg)
+        btnSpeedNormal.setTextColor(if (nom == "Normal") FOND else 0xFFE5F0FF.toInt())
         log("Vitesse : $nom")
     }
 
@@ -525,6 +506,7 @@ class MainActivity : AppCompatActivity() {
             val tv = TextView(this)
             tv.text = t
             tv.textSize = 14f
+            tv.typeface = Typeface.SERIF
             tv.setPadding(0, 8, 0, 8)
             return tv
         }
@@ -537,11 +519,13 @@ class MainActivity : AppCompatActivity() {
         contenu.addView(majText)
 
         btnVerifierMaj = Button(this)
+        btnVerifierMaj.typeface = Typeface.SERIF
         btnVerifierMaj.text = "🔄 Vérifier la mise à jour"
         btnVerifierMaj.setOnClickListener { verifierMiseAJour() }
         contenu.addView(btnVerifierMaj)
 
         btnTelecharger = Button(this)
+        btnTelecharger.typeface = Typeface.SERIF
         btnTelecharger.text = "⬇️ Télécharger la nouvelle version"
         btnTelecharger.visibility = View.GONE
         btnTelecharger.setOnClickListener {

@@ -55,6 +55,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var connexionText: TextView
     private lateinit var historiqueText: TextView
     private val historique = mutableListOf<String>()
+    private lateinit var pageAccueil: View
+    private lateinit var pageScripts: View
+    private lateinit var pageMessages: View
+    private lateinit var pageHistorique: View
+    private lateinit var pageConsole: View
+    private lateinit var btnNavAccueil: Button
+    private lateinit var btnNavScripts: Button
+    private lateinit var btnNavMessages: Button
+    private lateinit var btnNavHistorique: Button
+    private lateinit var btnNavConsole: Button
+    private lateinit var messagesText: TextView
+    private val messages = mutableListOf<String>()
 
     private var running = false
     private var paused = false
@@ -88,6 +100,11 @@ class MainActivity : AppCompatActivity() {
         btnScripts.setOnClickListener { basculerScripts() }
         btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
         btnSpeedAuto.setOnClickListener { choisirVitesse("Auto") }
+        btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
+        btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
+        btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
+        btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
+        btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
         findViewById<Button>(R.id.btnRefresh).setOnClickListener {
             if (webView.visibility == View.VISIBLE) webView.reload()
             else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
@@ -131,6 +148,17 @@ class MainActivity : AppCompatActivity() {
         speedInfo = findViewById(R.id.speedInfo)
         connexionText = findViewById(R.id.connexionText)
         historiqueText = findViewById(R.id.historiqueText)
+        pageAccueil = findViewById(R.id.pageAccueil)
+        pageScripts = findViewById(R.id.pageScripts)
+        pageMessages = findViewById(R.id.pageMessages)
+        pageHistorique = findViewById(R.id.pageHistorique)
+        pageConsole = findViewById(R.id.pageConsole)
+        btnNavAccueil = findViewById(R.id.btnNavAccueil)
+        btnNavScripts = findViewById(R.id.btnNavScripts)
+        btnNavMessages = findViewById(R.id.btnNavMessages)
+        btnNavHistorique = findViewById(R.id.btnNavHistorique)
+        btnNavConsole = findViewById(R.id.btnNavConsole)
+        messagesText = findViewById(R.id.messagesText)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -170,6 +198,7 @@ class MainActivity : AppCompatActivity() {
         if (webView.url == null) webView.loadUrl(PR_URL)
         else webView.evaluateJavascript(SCRIPT_BOT, null)
         log("Bot démarré")
+        ajouterMessage("info", "Bot démarré")
         majAffichage()
     }
 
@@ -180,6 +209,7 @@ class MainActivity : AppCompatActivity() {
         val texte = if (paused) "Bot en pause" else "Bot en marche"
         BotService.mettreAJour(this, texte)
         log(texte)
+        ajouterMessage("info", texte)
         majAffichage()
     }
 
@@ -191,6 +221,7 @@ class MainActivity : AppCompatActivity() {
         stopService(Intent(this, BotService::class.java))
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         log("Bot arrêté")
+        ajouterMessage("info", "Bot arrêté")
         majAffichage()
     }
 
@@ -247,6 +278,29 @@ class MainActivity : AppCompatActivity() {
         historique.add(0, "$heure · PR.SOCIAL · +\$" + String.format(Locale.US, "%.4f", gain))
         if (historique.size > 10) historique.removeAt(historique.size - 1)
         historiqueText.text = historique.joinToString("\n")
+    }
+
+    // Barre du bas : affiche une page et met en évidence son bouton
+    private fun afficherPage(page: View, bouton: Button) {
+        listOf(pageAccueil, pageScripts, pageMessages, pageHistorique, pageConsole)
+            .forEach { it.visibility = View.GONE }
+        page.visibility = View.VISIBLE
+        listOf(btnNavAccueil, btnNavScripts, btnNavMessages, btnNavHistorique, btnNavConsole)
+            .forEach { it.setBackgroundResource(R.drawable.btn_bg) }
+        bouton.setBackgroundResource(R.drawable.tab_selected)
+    }
+
+    // Page Messages : événements du bot (info, validée, erreur)
+    private fun ajouterMessage(type: String, texte: String) {
+        val heure = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
+        val repere = when (type) {
+            "erreur" -> "[ERREUR]"
+            "validee" -> "[OK]"
+            else -> "[INFO]"
+        }
+        messages.add(0, "$heure $repere $texte")
+        if (messages.size > 30) messages.removeAt(messages.size - 1)
+        messagesText.text = messages.joinToString("\n")
     }
 
     private fun majAffichage() {
@@ -310,6 +364,7 @@ class MainActivity : AppCompatActivity() {
                 validees++
                 gainTotal += gain
                 ajouterHistorique(gain)
+                ajouterMessage("validee", "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
                 majAffichage()
                 if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
             }

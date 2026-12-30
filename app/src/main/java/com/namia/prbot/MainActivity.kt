@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var speedInfo: TextView
     private lateinit var connexionText: TextView
     private lateinit var btnApropos: Button
-    private lateinit var btnBulle: Button
+    private lateinit var switchBulleDash: Switch
     private lateinit var bulleText: TextView
     private lateinit var pageAccueil: View
     private lateinit var pageScripts: View
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
         speedInfo = findViewById(R.id.speedInfo)
         connexionText = findViewById(R.id.connexionText)
         btnApropos = findViewById(R.id.btnApropos)
-        btnBulle = findViewById(R.id.btnBulle)
+        switchBulleDash = findViewById(R.id.switchBulleDash)
         bulleText = findViewById(R.id.bulleText)
         pageAccueil = findViewById(R.id.pageAccueil)
         pageScripts = findViewById(R.id.pageScripts)
@@ -228,7 +228,12 @@ class MainActivity : AppCompatActivity() {
         btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
         btnSpeedNormal.setOnClickListener { choisirVitesse("Normal") }
         btnApropos.setOnClickListener { afficherApropos() }
-        btnBulle.setOnClickListener { autoriserBulle() }
+        switchBulleDash.setOnCheckedChangeListener { _, coche ->
+            if (coche && !Settings.canDrawOverlays(this)) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                switchBulleDash.isChecked = false
+            }
+        }
         btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
         btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
@@ -479,12 +484,12 @@ class MainActivity : AppCompatActivity() {
 
     // Bulle flottante : autorisation seulement pour l'instant
     private fun majBulle() {
-        if (Settings.canDrawOverlays(this)) {
-            btnBulle.text = "✅ Autorisée"
-            bulleText.text = "Bulle autorisée : elle pourra s'afficher hors de l'app."
+        val active = Settings.canDrawOverlays(this)
+        switchBulleDash.isChecked = active
+        bulleText.text = if (active) {
+            "Activée · visible dans l'app et hors de l'app"
         } else {
-            btnBulle.text = "Autoriser"
-            bulleText.text = "Autorisation requise pour afficher hors de l'app."
+            "Désactivée · autorisation requise pour afficher hors de l'app"
         }
     }
 

@@ -84,6 +84,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var majText: TextView
     private lateinit var btnVerifierMaj: Button
     private lateinit var btnTelecharger: Button
+    private lateinit var barreConnexion: View
+    private lateinit var btnValiderConnexion: Button
+    private lateinit var onboarding: View
+    private lateinit var onboardCompteur: TextView
+    private lateinit var badgePret: TextView
+    private lateinit var onboardProgress: ProgressBar
+    private lateinit var statutPR: TextView
+    private lateinit var statutIG: TextView
+    private lateinit var btnConnPR: Button
+    private lateinit var btnConnIG: Button
+    private lateinit var btnOuvrirTableau: Button
+    private lateinit var bulleOnbStatut: TextView
+    private var modeConnexion = ""
 
     private var running = false
     private var paused = false
@@ -178,6 +191,18 @@ class MainActivity : AppCompatActivity() {
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
         btnActiver = findViewById(R.id.btnActiver)
+        barreConnexion = findViewById(R.id.barreConnexion)
+        btnValiderConnexion = findViewById(R.id.btnValiderConnexion)
+        onboarding = findViewById(R.id.onboarding)
+        onboardCompteur = findViewById(R.id.onboardCompteur)
+        badgePret = findViewById(R.id.badgePret)
+        onboardProgress = findViewById(R.id.onboardProgress)
+        statutPR = findViewById(R.id.statutPR)
+        statutIG = findViewById(R.id.statutIG)
+        btnConnPR = findViewById(R.id.btnConnPR)
+        btnConnIG = findViewById(R.id.btnConnIG)
+        btnOuvrirTableau = findViewById(R.id.btnOuvrirTableau)
+        bulleOnbStatut = findViewById(R.id.bulleOnbStatut)
         progressBar.max = OBJECTIF
     }
 
@@ -198,6 +223,74 @@ class MainActivity : AppCompatActivity() {
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
         btnActiver.setOnClickListener { verifierCode() }
+        btnConnPR.setOnClickListener { ouvrirConnexion("pr") }
+        btnConnIG.setOnClickListener { ouvrirConnexion("ig") }
+        btnValiderConnexion.setOnClickListener { validerConnexion() }
+        btnOuvrirTableau.setOnClickListener { onboarding.visibility = View.GONE }
+    }
+
+    // Ouvre la page de connexion du site dans la fenêtre intégrée ; l'utilisateur saisit ses identifiants lui-même
+    private fun ouvrirConnexion(site: String) {
+        modeConnexion = site
+        onboarding.visibility = View.GONE
+        dashboard.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+        barreConnexion.visibility = View.VISIBLE
+        webView.loadUrl(if (site == "pr") PR_LOGIN else IG_LOGIN)
+    }
+
+    // Bouton Valider : mémorise que le compte est connecté, puis revient à l'écran de connexion
+    private fun validerConnexion() {
+        if (modeConnexion.isEmpty()) return
+        getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("ok_$modeConnexion", true).apply()
+        val nom = if (modeConnexion == "pr") "PR.SOCIAL" else "Instagram"
+        ajouterMessage("info", "Compte $nom connecté")
+        modeConnexion = ""
+        barreConnexion.visibility = View.GONE
+        webView.visibility = View.GONE
+        dashboard.visibility = View.VISIBLE
+        afficherOnboarding()
+    }
+
+    private fun afficherOnboarding() {
+        majOnboarding()
+        onboarding.visibility = View.VISIBLE
+    }
+
+    private fun majOnboarding() {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        val pr = prefs.getBoolean("ok_pr", false)
+        val ig = prefs.getBoolean("ok_ig", false)
+        val nombre = (if (pr) 1 else 0) + (if (ig) 1 else 0)
+        onboardProgress.progress = nombre
+        onboardCompteur.text = "$nombre / 2 prêts"
+        badgePret.text = if (nombre == 2) "PRÊT" else "EN ATTENTE"
+        badgePret.setTextColor(if (nombre == 2) 0xFF22C55E.toInt() else 0xFFFBBF24.toInt())
+        statutPR.text = if (pr) "✅ Connecté" else "⚪ Non connecté"
+        btnConnPR.text = if (pr) "Reconnecter" else "Connecter"
+        statutIG.text = if (ig) "✅ Connecté" else "⚪ Non connecté"
+        btnConnIG.text = if (ig) "Reconnecter" else "Connecter"
+        btnOuvrirTableau.isEnabled = nombre == 2
+        bulleOnbStatut.text = if (Settings.canDrawOverlays(this)) "Activée" else "Autorisation requise"
+    }
+
+    // Retour : double appui pour revenir au tableau de bord depuis un site
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (webView.visibility != View.VISIBLE) {
+            super.onBackPressed()
+            return
+        }
+        val maintenant = System.currentTimeMillis()
+        if (maintenant - dernierRetour < 1500) {
+            webView.visibility = View.GONE
+            barreConnexion.visibility = View.GONE
+            dashboard.visibility = View.VISIBLE
+            dernierRetour = 0L
+        } else {
+            dernierRetour = maintenant
+            Toast.makeText(this, "Appuie encore pour revenir au tableau de bord", Toast.LENGTH_SHORT).show()
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -481,6 +574,7 @@ class MainActivity : AppCompatActivity() {
     private fun verifierActivation() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
         if (!prefs.getBoolean("active", false)) activation.visibility = View.VISIBLE
+        else afficherOnboarding()
     }
 
     private fun empreinte(code: String): String =
@@ -500,6 +594,7 @@ class MainActivity : AppCompatActivity() {
             activation.visibility = View.GONE
             erreurText.text = ""
             ajouterMessage("info", "Application activée")
+            afficherOnboarding()
         } else {
             essaisRates++
             erreurText.text = "Code incorrect"
@@ -551,6 +646,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val PR_URL = "https://pr.social/tasks"
+        private const val PR_LOGIN = "https://pr.social/login"
+        private const val IG_LOGIN = "https://www.instagram.com/accounts/login/"
         private const val IG_URL = "https://www.instagram.com/"
         private const val OBJECTIF = 50
         // À augmenter à chaque nouvelle version, et à reporter dans version.json

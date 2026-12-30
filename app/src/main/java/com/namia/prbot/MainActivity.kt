@@ -1,6 +1,8 @@
 package com.namia.prbot
 
 import android.Manifest
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -50,6 +52,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSpeedAuto: Button
     private lateinit var speedInfo: TextView
     private var vitesse = "Prudente"
+    private lateinit var connexionText: TextView
+    private lateinit var historiqueText: TextView
+    private val historique = mutableListOf<String>()
 
     private var running = false
     private var paused = false
@@ -62,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     private val tick = object : Runnable {
         override fun run() {
             if (running && !paused) majDuree()
+            majConnexion()
             handler.postDelayed(this, 1000)
         }
     }
@@ -123,6 +129,8 @@ class MainActivity : AppCompatActivity() {
         btnSpeedPrudent = findViewById(R.id.btnSpeedPrudent)
         btnSpeedAuto = findViewById(R.id.btnSpeedAuto)
         speedInfo = findViewById(R.id.speedInfo)
+        connexionText = findViewById(R.id.connexionText)
+        historiqueText = findViewById(R.id.historiqueText)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -221,6 +229,26 @@ class MainActivity : AppCompatActivity() {
         log("Vitesse : $nom")
     }
 
+    // Carte Connexion : Wi-Fi, données mobiles ou hors ligne
+    private fun majConnexion() {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        connexionText.text = when {
+            caps == null -> "Hors ligne"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Connecté · Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Connecté · 4G / données mobiles"
+            else -> "Connecté"
+        }
+    }
+
+    // Carte Historique : les 10 dernières tâches validées
+    private fun ajouterHistorique(gain: Double) {
+        val heure = SimpleDateFormat("dd/MM HH:mm", Locale.FRANCE).format(Date())
+        historique.add(0, "$heure · PR.SOCIAL · +\$" + String.format(Locale.US, "%.4f", gain))
+        if (historique.size > 10) historique.removeAt(historique.size - 1)
+        historiqueText.text = historique.joinToString("\n")
+    }
+
     private fun majAffichage() {
         statusText.text = when {
             !running -> "Bot : Arrêté"
@@ -281,6 +309,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 validees++
                 gainTotal += gain
+                ajouterHistorique(gain)
                 majAffichage()
                 if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
             }

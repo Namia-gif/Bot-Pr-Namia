@@ -1,6 +1,7 @@
 package com.namia.prbot
 
 import android.Manifest
+import java.security.MessageDigest
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.animation.Animator
@@ -67,6 +68,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnNavConsole: Button
     private lateinit var messagesText: TextView
     private val messages = mutableListOf<String>()
+    private lateinit var activation: View
+    private lateinit var codeInput: EditText
+    private lateinit var erreurText: TextView
+    private lateinit var btnActiver: Button
+    private var essaisRates = 0
 
     private var running = false
     private var paused = false
@@ -105,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
         btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
+        btnActiver.setOnClickListener { verifierCode() }
         findViewById<Button>(R.id.btnRefresh).setOnClickListener {
             if (webView.visibility == View.VISIBLE) webView.reload()
             else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
@@ -159,6 +166,10 @@ class MainActivity : AppCompatActivity() {
         btnNavHistorique = findViewById(R.id.btnNavHistorique)
         btnNavConsole = findViewById(R.id.btnNavConsole)
         messagesText = findViewById(R.id.messagesText)
+        activation = findViewById(R.id.activation)
+        codeInput = findViewById(R.id.codeInput)
+        erreurText = findViewById(R.id.erreurText)
+        btnActiver = findViewById(R.id.btnActiver)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -234,6 +245,7 @@ class MainActivity : AppCompatActivity() {
             override fun onAnimationEnd(animation: Animator) {
                 splash.animate().alpha(0f).setDuration(300).withEndAction {
                     splash.visibility = View.GONE
+                    verifierActivation()
                 }.start()
             }
         })
@@ -301,6 +313,41 @@ class MainActivity : AppCompatActivity() {
         messages.add(0, "$heure $repere $texte")
         if (messages.size > 30) messages.removeAt(messages.size - 1)
         messagesText.text = messages.joinToString("\n")
+    }
+
+    // Affiche l'écran d'activation si l'application n'a pas encore été activée
+    private fun verifierActivation() {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        if (!prefs.getBoolean("active", false)) activation.visibility = View.VISIBLE
+    }
+
+    private fun empreinte(code: String): String =
+        MessageDigest.getInstance("SHA-256").digest(code.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+
+    // Vérifie le code saisi : aucun code en clair n'est stocké dans l'application
+    private fun verifierCode() {
+        if (essaisRates >= MAX_ESSAIS) {
+            erreurText.text = "Trop d'essais. Attends une minute."
+            return
+        }
+        val code = codeInput.text.toString().trim().uppercase(Locale.ROOT)
+        if (code.isEmpty()) return
+        if (EMPREINTES.contains(empreinte(code))) {
+            getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("active", true).apply()
+            activation.visibility = View.GONE
+            erreurText.text = ""
+            ajouterMessage("info", "Application activée")
+        } else {
+            essaisRates++
+            erreurText.text = "Code incorrect"
+            if (essaisRates >= MAX_ESSAIS) {
+                handler.postDelayed({
+                    essaisRates = 0
+                    erreurText.text = ""
+                }, DELAI_BLOCAGE)
+            }
+        }
     }
 
     private fun majAffichage() {
@@ -375,6 +422,14 @@ class MainActivity : AppCompatActivity() {
         private const val PR_URL = "https://pr.social/tasks"
         private const val IG_URL = "https://www.instagram.com/"
         private const val OBJECTIF = 50
+        private const val PREF = "namia_prefs"
+        private const val MAX_ESSAIS = 5
+        private const val DELAI_BLOCAGE = 60000L
+
+        // Empreintes SHA-256 des codes d'activation (une par ligne, sans les codes en clair)
+        private val EMPREINTES = setOf<String>(
+            // coller ici les empreintes, par exemple : "9f86d081884c7d659a2feaa0c55ad015..."
+        )
         private const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
 

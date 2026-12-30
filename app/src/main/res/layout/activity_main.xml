@@ -669,7 +669,7 @@
             android:textColor="#ffffff" />
     </LinearLayout>
 
-    <!-- Connectez vos comptes (après le code d'activation) -->
+    <!-- Écran de connexion des comptes -->
     <ScrollView
         android:id="@+id/onboarding"
         android:layout_width="match_parent"
@@ -683,10 +683,64 @@
             android:orientation="vertical"
             android:padding="20dp">
 
+            <!-- En-tête -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/cercle_n"
+                    android:fontFamily="serif"
+                    android:gravity="center"
+                    android:text="N"
+                    android:textColor="#e5f0ff"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="Namia PR Bot"
+                        android:textColor="#e5f0ff"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="PR.SOCIAL × INSTAGRAM"
+                        android:textColor="#64748b"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/badgePret"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="● EN ATTENTE"
+                    android:textColor="#FBBF24"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="serif"
                 android:text="Connectez vos comptes"
                 android:textColor="#e5f0ff"
                 android:textSize="26sp"
@@ -711,18 +765,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="0 / 2 prêts"
+                    android:fontFamily="serif"
+                    android:text="0 / 2 comptes prêts"
                     android:textColor="#e5f0ff"
                     android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/badgePret"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="EN ATTENTE"
-                    android:textColor="#fbbf24"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
             </LinearLayout>
 
             <ProgressBar
@@ -732,7 +778,8 @@
                 android:layout_height="6dp"
                 android:layout_marginTop="8dp"
                 android:max="2"
-                android:progress="0" />
+                android:progress="0"
+                android:progressBackgroundTint="#1E293B" />
 
             <!-- Compte PR.SOCIAL -->
             <LinearLayout
@@ -753,14 +800,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="serif"
                         android:text="01 · PR.SOCIAL"
                         android:textColor="#e5f0ff"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
                         android:text="pr.social"
                         android:textColor="#64748b"
                         android:textSize="12sp" />
@@ -770,8 +819,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="⚪ Non connecté"
-                        android:textColor="#93c5fd"
+                        android:text="En attente de connexion"
+                        android:textColor="#FBBF24"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -803,14 +852,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="serif"
                         android:text="02 · Instagram"
                         android:textColor="#e5f0ff"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
                         android:text="instagram.com"
                         android:textColor="#64748b"
                         android:textSize="12sp" />
@@ -820,8 +871,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="⚪ Non connecté"
-                        android:textColor="#93c5fd"
+                        android:text="En attente de connexion"
+                        android:textColor="#FBBF24"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -834,7 +885,7 @@
                     android:textColor="#e5f0ff" />
             </LinearLayout>
 
-            <!-- Multi-compte : bientôt -->
+            <!-- Multi-compte : pas encore actif (gris) -->
             <Button
                 android:id="@+id/btnMulti"
                 android:layout_width="match_parent"
@@ -842,56 +893,80 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_bg"
                 android:enabled="false"
-                android:text="🔒 Multi-compte · Bientôt"
-                android:textColor="#f59e0b" />
+                android:text="Multi-compte · Bientôt"
+                android:textColor="#64748b" />
 
-            <!-- Bulle flottante -->
+            <!-- Bulle flottante : interrupteur -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/card_bg"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="🫧 Bulle flottante PR SRY"
-                    android:textColor="#e5f0ff"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/bulleOnbStatut"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="Bulle flottante"
+                        android:textColor="#e5f0ff"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/bulleOnbStatut"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Désactivée"
+                        android:textColor="#64748b"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switchBulle"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#93c5fd"
-                    android:textSize="13sp" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- Message de sécurité -->
+            <TextView
+                android:id="@+id/avertissementOnb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:textColor="#FBBF24"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/card_bg"
                 android:padding="14dp"
-                android:text="🛡 Vos identifiants restent exclusivement dans la session officielle de chaque site."
+                android:text="Vos identifiants restent exclusivement dans la session officielle de chaque site."
                 android:textColor="#93c5fd"
                 android:textSize="13sp" />
 
-            <!-- Bouton principal -->
+            <!-- Bouton principal : toujours accessible -->
             <Button
                 android:id="@+id/btnOuvrirTableau"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/btn_start"
-                android:enabled="false"
-                android:text="▶ Ouvrir le tableau de bord"
-                android:textColor="#ffffff" />
+                android:background="@drawable/btn_bg"
+                android:fontFamily="serif"
+                android:text="Ouvrir le tableau de bord"
+                android:textColor="#64748b"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"

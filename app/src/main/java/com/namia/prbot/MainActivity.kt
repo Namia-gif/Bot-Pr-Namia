@@ -22,6 +22,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.Switch
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.text.Editable
 import android.text.SpannableString
@@ -108,6 +110,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnOuvrirTableau: Button
     private lateinit var bulleOnbStatut: TextView
     private var modeConnexion = ""
+    private lateinit var switchBulle: Switch
+    private lateinit var avertissementOnb: TextView
 
     private var running = false
     private var paused = false
@@ -151,6 +155,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         majBulle()
+        if (::onboarding.isInitialized) majOnboarding()
     }
 
     override fun onDestroy() {
@@ -215,6 +220,8 @@ class MainActivity : AppCompatActivity() {
         btnConnIG = findViewById(R.id.btnConnIG)
         btnOuvrirTableau = findViewById(R.id.btnOuvrirTableau)
         bulleOnbStatut = findViewById(R.id.bulleOnbStatut)
+        switchBulle = findViewById(R.id.switchBulle)
+        avertissementOnb = findViewById(R.id.avertissementOnb)
         progressBar.max = OBJECTIF
     }
 
@@ -241,6 +248,12 @@ class MainActivity : AppCompatActivity() {
         btnConnIG.setOnClickListener { ouvrirConnexion("ig") }
         btnValiderConnexion.setOnClickListener { validerConnexion() }
         btnOuvrirTableau.setOnClickListener { onboarding.visibility = View.GONE }
+        switchBulle.setOnCheckedChangeListener { _, coche ->
+            if (coche && !Settings.canDrawOverlays(this)) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                switchBulle.isChecked = false
+            }
+        }
     }
 
     // Ouvre la page de connexion du site dans la fenêtre intégrée ; l'utilisateur saisit ses identifiants lui-même
@@ -271,21 +284,38 @@ class MainActivity : AppCompatActivity() {
         onboarding.visibility = View.VISIBLE
     }
 
+    // Couleurs : vert = connecté / prêt, ambre = en attente, gris = pas encore actif
     private fun majOnboarding() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
         val pr = prefs.getBoolean("ok_pr", false)
         val ig = prefs.getBoolean("ok_ig", false)
         val nombre = (if (pr) 1 else 0) + (if (ig) 1 else 0)
+        val pret = nombre == 2
+
         onboardProgress.progress = nombre
-        onboardCompteur.text = "$nombre / 2 prêts"
-        badgePret.text = if (nombre == 2) "PRÊT" else "EN ATTENTE"
-        badgePret.setTextColor(if (nombre == 2) 0xFF22C55E.toInt() else 0xFFFBBF24.toInt())
-        statutPR.text = if (pr) "✅ Connecté" else "⚪ Non connecté"
+        onboardProgress.progressTintList = ColorStateList.valueOf(if (pret) VERT else AMBRE)
+        onboardCompteur.text = "$nombre / 2 comptes prêts"
+        badgePret.text = if (pret) "● PRÊT" else "● EN ATTENTE"
+        badgePret.setTextColor(if (pret) VERT else AMBRE)
+
+        statutPR.text = if (pr) "✓ Connecté" else "En attente de connexion"
+        statutPR.setTextColor(if (pr) VERT else AMBRE)
         btnConnPR.text = if (pr) "Reconnecter" else "Connecter"
-        statutIG.text = if (ig) "✅ Connecté" else "⚪ Non connecté"
+        statutIG.text = if (ig) "✓ Connecté" else "En attente de connexion"
+        statutIG.setTextColor(if (ig) VERT else AMBRE)
         btnConnIG.text = if (ig) "Reconnecter" else "Connecter"
-        btnOuvrirTableau.isEnabled = nombre == 2
-        bulleOnbStatut.text = if (Settings.canDrawOverlays(this)) "Activée" else "Autorisation requise"
+
+        val bulleActive = Settings.canDrawOverlays(this)
+        switchBulle.isChecked = bulleActive
+        bulleOnbStatut.text = if (bulleActive) "Activée" else "Désactivée"
+        bulleOnbStatut.setTextColor(if (bulleActive) VERT else GRIS)
+
+        // Le tableau de bord reste accessible même sans compte connecté
+        btnOuvrirTableau.isEnabled = true
+        btnOuvrirTableau.setBackgroundResource(if (pret) R.drawable.btn_vert else R.drawable.btn_bg)
+        btnOuvrirTableau.setTextColor(if (pret) FOND else GRIS)
+        avertissementOnb.text = "Comptes non connectés : certaines fonctions seront limitées."
+        avertissementOnb.visibility = if (pret) View.GONE else View.VISIBLE
     }
 
     // Retour : double appui pour revenir au tableau de bord depuis un site
@@ -696,6 +726,10 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PR_URL = "https://pr.social/tasks"
         private const val PR_LOGIN = "https://pr.social/login"
+        private val VERT = 0xFF12E89B.toInt()
+        private val AMBRE = 0xFFFBBF24.toInt()
+        private val GRIS = 0xFF64748B.toInt()
+        private val FOND = 0xFF0B1220.toInt()
         private const val FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61595705709592"
         private const val IG_LOGIN = "https://www.instagram.com/accounts/login/"
         private const val IG_URL = "https://www.instagram.com/"

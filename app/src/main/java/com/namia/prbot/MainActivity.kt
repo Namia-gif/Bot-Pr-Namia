@@ -1,6 +1,7 @@
 package com.namia.prbot
 
 import android.Manifest
+import android.net.Uri
 import java.security.MessageDigest
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -20,6 +21,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
@@ -73,6 +75,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var erreurText: TextView
     private lateinit var btnActiver: Button
     private var essaisRates = 0
+    private lateinit var majText: TextView
+    private lateinit var versionText: TextView
+    private lateinit var btnVerifierMaj: Button
+    private lateinit var btnTelecharger: Button
+    private var lienMaj: String? = null
 
     private var running = false
     private var paused = false
@@ -112,6 +119,11 @@ class MainActivity : AppCompatActivity() {
         btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
         btnActiver.setOnClickListener { verifierCode() }
+        versionText.text = "Version $VERSION_ACTUELLE · build $BUILD_ACTUEL"
+        btnVerifierMaj.setOnClickListener { verifierMiseAJour() }
+        btnTelecharger.setOnClickListener {
+            lienMaj?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+        }
         findViewById<Button>(R.id.btnRefresh).setOnClickListener {
             if (webView.visibility == View.VISIBLE) webView.reload()
             else log("Ouvre PR.SOCIAL ou Instagram pour actualiser la page")
@@ -170,6 +182,10 @@ class MainActivity : AppCompatActivity() {
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
         btnActiver = findViewById(R.id.btnActiver)
+        majText = findViewById(R.id.majText)
+        versionText = findViewById(R.id.versionText)
+        btnVerifierMaj = findViewById(R.id.btnVerifierMaj)
+        btnTelecharger = findViewById(R.id.btnTelecharger)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -350,6 +366,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Lit version.json sur GitHub, en arrière-plan, et compare les numéros de build
+    private fun verifierMiseAJour() {
+        majText.text = "Vérification..."
+        lienMaj = null
+        btnTelecharger.visibility = View.GONE
+        Thread {
+            try {
+                val connexion = java.net.URL(URL_VERSION).openConnection() as java.net.HttpURLConnection
+                connexion.connectTimeout = 8000
+                connexion.readTimeout = 8000
+                val json = org.json.JSONObject(connexion.inputStream.bufferedReader().use { it.readText() })
+                connexion.disconnect()
+                val buildDistant = json.getInt("build")
+                val nomDistant = json.optString("version", "")
+                val lien = json.optString("url", "")
+                runOnUiThread {
+                    if (buildDistant > BUILD_ACTUEL) {
+                        majText.text = "Nouvelle version disponible : $nomDistant (build $buildDistant)"
+                        ajouterMessage("info", "Nouvelle version disponible : $nomDistant")
+                        if (lien.isNotEmpty()) {
+                            lienMaj = lien
+                            btnTelecharger.visibility = View.VISIBLE
+                        }
+                    } else {
+                        majText.text = "Application à jour (build $BUILD_ACTUEL)"
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { majText.text = "Vérification impossible (vérifie la connexion)" }
+            }
+        }.start()
+    }
+
     private fun majAffichage() {
         statusText.text = when {
             !running -> "Bot : Arrêté"
@@ -422,6 +471,11 @@ class MainActivity : AppCompatActivity() {
         private const val PR_URL = "https://pr.social/tasks"
         private const val IG_URL = "https://www.instagram.com/"
         private const val OBJECTIF = 50
+        // À augmenter à chaque nouvelle version, et à reporter dans version.json
+        private const val BUILD_ACTUEL = 1
+        private const val VERSION_ACTUELLE = "1.0"
+        private const val URL_VERSION =
+            "https://raw.githubusercontent.com/Namia-gif/Bot-Pr-Namia/main/version.json"
         private const val PREF = "namia_prefs"
         private const val MAX_ESSAIS = 5
         private const val DELAI_BLOCAGE = 60000L

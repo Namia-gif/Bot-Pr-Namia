@@ -271,6 +271,67 @@
                             android:textColor="#93c5fd"
                             android:textSize="14sp" />
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/card_bg"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="À propos"
+                            android:textColor="#e5f0ff"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Namia PR Bot"
+                            android:textColor="#93c5fd"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/versionText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="#93c5fd"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/majText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Mise à jour : non vérifiée"
+                            android:textColor="#e5f0ff"
+                            android:textSize="13sp" />
+
+                        <Button
+                            android:id="@+id/btnVerifierMaj"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/btn_bg"
+                            android:text="Vérifier la mise à jour"
+                            android:textColor="#e5f0ff" />
+
+                        <Button
+                            android:id="@+id/btnTelecharger"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/btn_start"
+                            android:text="Télécharger la nouvelle version"
+                            android:textColor="#ffffff"
+                            android:visibility="gone" />
+                    </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 

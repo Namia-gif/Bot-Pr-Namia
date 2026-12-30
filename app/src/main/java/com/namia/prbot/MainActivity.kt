@@ -1,6 +1,9 @@
 package com.namia.prbot
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
@@ -39,6 +42,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnStart: Button
     private lateinit var btnPause: Button
     private lateinit var btnStop: Button
+    private lateinit var splash: View
+    private lateinit var splashBar: ProgressBar
 
     private var running = false
     private var paused = false
@@ -63,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         lierVues()
         configurerWebView()
+        demarrerSplash()
 
         btnStart.setOnClickListener { demarrer() }
         btnPause.setOnClickListener { basculerPause() }
@@ -101,6 +107,8 @@ class MainActivity : AppCompatActivity() {
         btnPause = findViewById(R.id.btnPause)
         btnStop = findViewById(R.id.btnStop)
         progressBar.max = OBJECTIF
+        splash = findViewById(R.id.splash)
+        splashBar = findViewById(R.id.splashBar)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -162,6 +170,21 @@ class MainActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         log("Bot arrêté")
         majAffichage()
+    }
+
+    // Écran d'accueil : une barre qui se remplit en 3 secondes, puis fondu vers le tableau de bord
+    private fun demarrerSplash() {
+        val anim = ValueAnimator.ofInt(0, 100)
+        anim.duration = 3000L
+        anim.addUpdateListener { splashBar.progress = it.animatedValue as Int }
+        anim.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                splash.animate().alpha(0f).setDuration(300).withEndAction {
+                    splash.visibility = View.GONE
+                }.start()
+            }
+        })
+        anim.start()
     }
 
     private fun majAffichage() {

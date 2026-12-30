@@ -3,7 +3,7 @@ package com.namia.prbot
 import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
+import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
@@ -31,6 +31,7 @@ import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -84,7 +85,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var consoleText: TextView
     private lateinit var consoleScroll: ScrollView
     private lateinit var splash: View
-    private lateinit var splashBar: ProgressBar
+    private lateinit var splashLogo: ImageView
     private lateinit var activation: View
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
@@ -196,7 +197,7 @@ class MainActivity : AppCompatActivity() {
         consoleText = findViewById(R.id.consoleText)
         consoleScroll = findViewById(R.id.consoleScroll)
         splash = findViewById(R.id.splash)
-        splashBar = findViewById(R.id.splashBar)
+        splashLogo = findViewById(R.id.splashLogo)
         activation = findViewById(R.id.activation)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
@@ -567,20 +568,19 @@ class MainActivity : AppCompatActivity() {
         bouton.setBackgroundResource(R.drawable.tab_selected)
     }
 
-    // Écran d'accueil : une barre qui se remplit en 3 secondes, puis fondu vers le tableau de bord
+    // Écran d'accueil : le logo fait un tour complet en 0,7 s, puis fondu vers le tableau de bord
     private fun demarrerSplash() {
-        val anim = ValueAnimator.ofInt(0, 100)
-        anim.duration = 3000L
-        anim.addUpdateListener { splashBar.progress = it.animatedValue as Int }
-        anim.addListener(object : AnimatorListenerAdapter() {
+        val tour = ObjectAnimator.ofFloat(splashLogo, View.ROTATION, 0f, 360f)
+        tour.duration = 700L
+        tour.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
-                splash.animate().alpha(0f).setDuration(300).withEndAction {
+                splash.animate().alpha(0f).setDuration(200).withEndAction {
                     splash.visibility = View.GONE
                     verifierActivation()
                 }.start()
             }
         })
-        anim.start()
+        tour.start()
     }
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée

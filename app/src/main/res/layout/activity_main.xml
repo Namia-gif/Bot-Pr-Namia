@@ -1137,14 +1137,28 @@
         android:layout_height="match_parent"
         android:background="#0b1220">
 
-        <!-- Logo au centre : il fait un tour complet puis disparaît -->
-        <ImageView
-            android:id="@+id/splashLogo"
-            android:layout_width="128dp"
-            android:layout_height="128dp"
+        <!-- Centre : texte lettre par lettre, puis petit anneau qui tourne -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:contentDescription="Logo Namia Bot PR Turbo"
-            android:src="@mipmap/ic_launcher" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/splashLettres"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <ImageView
+                android:id="@+id/splashAnneau"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="18dp"
+                android:contentDescription="Chargement"
+                android:src="@drawable/anneau_splash" />
+        </LinearLayout>
 
         <!-- Pied de page -->
         <LinearLayout
@@ -1164,7 +1178,6 @@
                 android:textSize="14sp" />
 
             <TextView
-            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

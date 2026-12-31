@@ -85,7 +85,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var consoleText: TextView
     private lateinit var consoleScroll: ScrollView
     private lateinit var splash: View
-    private lateinit var splashLogo: ImageView
+    private lateinit var splashLettres: LinearLayout
+    private lateinit var splashAnneau: ImageView
     private lateinit var activation: View
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
@@ -149,6 +150,28 @@ class MainActivity : AppCompatActivity() {
         majBulle()
         demarrerSplash()
         handler.post(tick)
+        if (intent?.action == OverlayService.ACTION_BASCULER) {
+            handler.postDelayed({ basculerDepuisBulle() }, 1200)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.action == OverlayService.ACTION_BASCULER) basculerDepuisBulle()
+    }
+
+    // Lance ou arrête le bot depuis la bulle, puis revient à l'application précédente
+    private fun basculerDepuisBulle() {
+        val actif = getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("active", false)
+        if (!actif) return
+        if (running) arreter() else demarrer()
+        moveTaskToBack(true)
+    }
+
+    private fun appliquerBulle(on: Boolean) {
+        getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("bulle_on", on).apply()
+        val intention = Intent(this, OverlayService::class.java)
+        if (on) startService(intention) else stopService(intention)
     }
 
     override fun onResume() {
@@ -198,7 +221,8 @@ class MainActivity : AppCompatActivity() {
         consoleText = findViewById(R.id.consoleText)
         consoleScroll = findViewById(R.id.consoleScroll)
         splash = findViewById(R.id.splash)
-        splashLogo = findViewById(R.id.splashLogo)
+        splashLettres = findViewById(R.id.splashLettres)
+        splashAnneau = findViewById(R.id.splashAnneau)
         activation = findViewById(R.id.activation)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
@@ -235,6 +259,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 switchBulleDash.isChecked = false
             }
+            appliquerBulle(coche && Settings.canDrawOverlays(this))
         }
         btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
         btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
@@ -252,6 +277,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 switchBulle.isChecked = false
             }
+            appliquerBulle(coche && Settings.canDrawOverlays(this))
         }
     }
 
@@ -402,6 +428,10 @@ class MainActivity : AppCompatActivity() {
             paused -> "Bot : En pause"
             else -> "Bot : En cours"
         }
+        EtatBot.enMarche = running
+        EtatBot.enPause = paused
+        EtatBot.validees = validees
+        EtatBot.gain = gainTotal
         tachesText.text = (validees + refusees + prises).toString()
         valideText.text = validees.toString()
         refuseText.text = refusees.toString()
@@ -490,6 +520,9 @@ class MainActivity : AppCompatActivity() {
     private fun majBulle() {
         val active = Settings.canDrawOverlays(this)
         switchBulleDash.isChecked = active
+        if (active && getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("bulle_on", false)) {
+            startService(Intent(this, OverlayService::class.java))
+        }
         bulleText.text = if (active) {
             "Activée · visible dans l'app et hors de l'app"
         } else {
@@ -591,19 +624,29 @@ class MainActivity : AppCompatActivity() {
         bouton.setBackgroundResource(R.drawable.tab_selected)
     }
 
-    // Écran d'accueil : le logo fait un tour complet en 0,7 s, puis fondu vers le tableau de bord
+    // Écran d'accueil : « Namia Bot » apparaît lettre par lettre, l'anneau tourne une fois, puis fondu
     private fun demarrerSplash() {
-        val tour = ObjectAnimator.ofFloat(splashLogo, View.ROTATION, 0f, 360f)
+        val texte = "Namia Bot"
+        splashLettres.removeAllViews()
+        texte.forEachIndexed { i, caractere ->
+            val lettre = TextView(this)
+            lettre.text = caractere.toString()
+            lettre.textSize = 30f
+            lettre.typeface = Typeface.SERIF
+            lettre.setTextColor(if (i >= 6) VERT else 0xFFF1F5F9.toInt())
+            lettre.alpha = 0f
+            splashLettres.addView(lettre)
+            lettre.animate().alpha(1f).setStartDelay(i * 80L).setDuration(80L).start()
+        }
+        val tour = ObjectAnimator.ofFloat(splashAnneau, View.ROTATION, 0f, 360f)
         tour.duration = 700L
-        tour.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                splash.animate().alpha(0f).setDuration(200).withEndAction {
-                    splash.visibility = View.GONE
-                    verifierActivation()
-                }.start()
-            }
-        })
         tour.start()
+        handler.postDelayed({
+            splash.animate().alpha(0f).setDuration(200).withEndAction {
+                splash.visibility = View.GONE
+                verifierActivation()
+            }.start()
+        }, 900L)
     }
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
@@ -693,7 +736,7 @@ class MainActivity : AppCompatActivity() {
                 gainTotal += gain
                 ajouterMessage("validee", "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
                 majAffichage()
-                if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
             }
         }
 
@@ -702,6 +745,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 refusees++
                 ajouterMessage("refusee", "Tâche refusée")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche refusée")
                 majAffichage()
             }
         }
@@ -711,6 +755,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 prises++
                 ajouterMessage("prise", "Tâche déjà prise ou TP")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche déjà prise")
                 majAffichage()
             }
         }

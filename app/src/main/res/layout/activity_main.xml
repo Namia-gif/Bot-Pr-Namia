@@ -1205,6 +1205,15 @@
                 android:layout_marginTop="8dp"
                 android:textColor="#f87171"
                 android:textSize="14sp" />
+            <TextView
+                android:id="@+id/messageConnexion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="serif"
+                android:text="Après l'activation, connectez vos deux comptes PR.SOCIAL et Instagram pour continuer."
+                android:textColor="#93c5fd"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- Petit message en bas : contact -->

@@ -440,7 +440,10 @@ class MainActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         log("Bot arrêté")
         ajouterMessage("info", "Bot arrêté")
-        majAffichage()
+        btnLancer.text = "■ Arrêt…"
+        btnLancer.setBackgroundResource(R.drawable.btn_rouge_clair)
+        btnLancer.setTextColor(FOND)
+        handler.postDelayed({ majAffichage() }, 700L)
     }
 
     private fun majAffichage() {
@@ -465,7 +468,7 @@ class MainActivity : AppCompatActivity() {
         progressText.text = "$validees / $OBJECTIF"
         if (running) {
             btnLancer.text = "■ Arrêter"
-            btnLancer.setBackgroundResource(R.drawable.btn_rouge_clair)
+            btnLancer.setBackgroundResource(R.drawable.btn_vert)
         } else {
             btnLancer.text = "▶ Lancer"
             btnLancer.setBackgroundResource(R.drawable.btn_vert)

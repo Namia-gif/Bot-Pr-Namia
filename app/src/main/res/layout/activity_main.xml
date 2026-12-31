@@ -37,6 +37,7 @@
                             android:layout_width="52dp"
                             android:layout_height="52dp"
                             android:background="@drawable/cercle_n"
+            android:elevation="6dp"
                             android:fontFamily="serif"
                             android:gravity="center"
                             android:text="N"
@@ -74,6 +75,7 @@
                             android:layout_height="40dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                             android:gravity="center"
                             android:text="•••"
                             android:textColor="#e5f0ff"
@@ -98,6 +100,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bulle_blanche"
+            android:elevation="6dp"
                         android:fontFamily="serif"
                         android:padding="12dp"
                         android:textColor="#050505"
@@ -109,6 +112,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="horizontal"
                         android:padding="8dp">
 
@@ -120,6 +124,7 @@
                             android:layout_margin="2dp"
                             android:layout_weight="1"
                             android:background="@drawable/tab_selected"
+            android:elevation="6dp"
                             android:text="📱 PR.SOCIAL"
                             android:textColor="#e5f0ff" />
 
@@ -131,6 +136,7 @@
                             android:layout_margin="2dp"
                             android:layout_weight="1"
                             android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                             android:text="📷 Instagram"
                             android:textColor="#e5f0ff" />
                     </LinearLayout>
@@ -141,6 +147,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="16dp">
                         <LinearLayout
@@ -166,6 +173,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/btn_vert"
+            android:elevation="6dp"
                                 android:paddingStart="20dp"
                                 android:paddingEnd="20dp"
                                 android:text="▶ Lancer"
@@ -201,6 +209,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -225,6 +234,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:fontFamily="serif"
                                 android:text="J'aime"
                                 android:textColor="#e5f0ff" />
@@ -236,6 +246,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:fontFamily="serif"
                                 android:text="Abonnement"
                                 android:textColor="#e5f0ff" />
@@ -247,6 +258,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:fontFamily="serif"
                                 android:text="Abo + J'aime"
                                 android:textColor="#e5f0ff" />
@@ -267,6 +279,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="16dp">
 
@@ -418,6 +431,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -453,6 +467,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/tab_selected"
+            android:elevation="6dp"
                                 android:text="🐢 Prudente"
                                 android:textColor="#e5f0ff" />
 
@@ -464,6 +479,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:text="⚖️ Normal"
                                 android:textColor="#e5f0ff" />
 
@@ -475,6 +491,7 @@
                                 android:layout_margin="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:enabled="false"
                                 android:text="🚀 Haute vitesse"
                                 android:textColor="#F87171" />
@@ -487,6 +504,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -516,6 +534,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -538,6 +557,8 @@
                             android:textSize="13sp" />
 
                         <Switch
+                    android:thumbTint="#ffffff"
+                    android:trackTint="#1f2a22"
                             android:id="@+id/switchBulleDash"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -552,6 +573,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:text="ℹ️ À propos"
                         android:textColor="#e5f0ff" />
                 </LinearLayout>
@@ -573,6 +595,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -598,6 +621,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                                 android:text="Afficher"
                                 android:textColor="#e5f0ff" />
                         </LinearLayout>
@@ -656,6 +680,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -697,6 +722,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/card_bg"
+            android:elevation="6dp"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -746,6 +772,7 @@
                 android:layout_margin="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/tab_selected"
+            android:elevation="6dp"
                 android:text="🏠 Accueil"
                 android:textColor="#e5f0ff"
                 android:textSize="11sp" />
@@ -758,6 +785,7 @@
                 android:layout_margin="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:text="🧩 Scripts"
                 android:textColor="#e5f0ff"
                 android:textSize="11sp" />
@@ -770,6 +798,7 @@
                 android:layout_margin="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:text="💬 Messages"
                 android:textColor="#e5f0ff"
                 android:textSize="11sp" />
@@ -782,6 +811,7 @@
                 android:layout_margin="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:text="🖥 Console"
                 android:textColor="#e5f0ff"
                 android:textSize="11sp" />
@@ -810,6 +840,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/btn_start"
+            android:elevation="6dp"
             android:text="✅ Valider"
             android:textColor="#ffffff" />
     </LinearLayout>
@@ -839,6 +870,7 @@
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:background="@drawable/cercle_n"
+            android:elevation="6dp"
                     android:fontFamily="serif"
                     android:gravity="center"
                     android:text="N"
@@ -934,6 +966,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/card_bg"
+            android:elevation="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
@@ -970,6 +1003,16 @@
                         android:text="En attente de connexion"
                         android:textColor="#FBBF24"
                         android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/creerPR"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="serif"
+                        android:text="Pas encore de compte ? Créer un compte"
+                        android:textColor="#12E89B"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <Button
@@ -978,6 +1021,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                     android:text="Connecter"
                     android:textColor="#e5f0ff" />
             </LinearLayout>
@@ -988,6 +1032,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/card_bg"
+            android:elevation="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
@@ -1024,6 +1069,16 @@
                         android:text="En attente de connexion"
                         android:textColor="#FBBF24"
                         android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/creerIG"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="serif"
+                        android:text="Pas encore de compte ? Créer un compte"
+                        android:textColor="#12E89B"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <Button
@@ -1032,6 +1087,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                     android:text="Connecter"
                     android:textColor="#e5f0ff" />
             </LinearLayout>
@@ -1044,6 +1100,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:enabled="false"
                 android:text="Multi-compte · Bientôt"
                 android:textColor="#64748b" />
@@ -1054,6 +1111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/card_bg"
+            android:elevation="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
@@ -1085,6 +1143,8 @@
                 </LinearLayout>
 
                 <Switch
+                    android:thumbTint="#ffffff"
+                    android:trackTint="#1f2a22"
                     android:id="@+id/switchBulle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
@@ -1106,6 +1166,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/card_bg"
+            android:elevation="6dp"
                 android:padding="14dp"
                 android:text="Vos identifiants restent exclusivement dans la session officielle de chaque site."
                 android:textColor="#93c5fd"
@@ -1118,6 +1179,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:fontFamily="serif"
                 android:text="Ouvrir le tableau de bord"
                 android:textColor="#64748b"
@@ -1166,6 +1228,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:hint="Ton nom ou pseudo (3 caractères min.)"
                 android:inputType="textPersonName"
                 android:maxLength="20"
@@ -1190,6 +1253,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_bg"
+            android:elevation="6dp"
                 android:hint="Code à 8 caractères"
                 android:inputType="textCapCharacters"
                 android:maxLength="8"

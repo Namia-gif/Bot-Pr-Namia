@@ -132,6 +132,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var actionInfo: TextView
     private lateinit var btnMenu: TextView
     private lateinit var carteConnexion: LinearLayout
+    private lateinit var headerN: TextView
     private var debitKoS = -1.0
     private var typeReseau = "Connecté"
     private lateinit var bulleMenu: TextView
@@ -222,6 +223,7 @@ class MainActivity : AppCompatActivity() {
         actionInfo = findViewById(R.id.actionInfo)
         btnMenu = findViewById(R.id.btnMenu)
         carteConnexion = findViewById(R.id.carteConnexion)
+        headerN = findViewById(R.id.headerN)
         bulleMenu = findViewById(R.id.bulleMenu)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
@@ -495,6 +497,12 @@ class MainActivity : AppCompatActivity() {
         btnActionJaime.isEnabled = !running
         btnActionAbo.isEnabled = !running
         btnActionAboJaime.isEnabled = !running
+        val couleurN = if (running) VERT else GRIS
+        headerN.setTextColor(couleurN)
+        val fondN = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF14201A.toInt(), 0xFF050805.toInt()))
+        fondN.shape = GradientDrawable.OVAL
+        fondN.setStroke((2 * resources.displayMetrics.density).toInt(), couleurN)
+        headerN.background = fondN
         EtatBot.enMarche = running
         EtatBot.enPause = paused
         EtatBot.validees = validees

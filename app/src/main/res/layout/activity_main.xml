@@ -43,7 +43,9 @@
                             android:text="N"
                             android:textColor="#e5f0ff"
                             android:textSize="22sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold" 
+                            android:id="@+id/headerN"
+                            />
 
                         <LinearLayout
                             android:layout_width="0dp"

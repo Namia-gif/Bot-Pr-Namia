@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnActionAbo: Button
     private lateinit var btnActionAboJaime: Button
     private lateinit var actionInfo: TextView
+    private lateinit var btnMenu: TextView
     private var essaisRates = 0
     private var lienMaj: String? = null
     private val messages = mutableListOf<String>()
@@ -209,6 +210,7 @@ class MainActivity : AppCompatActivity() {
         btnActionAbo = findViewById(R.id.btnActionAbo)
         btnActionAboJaime = findViewById(R.id.btnActionAboJaime)
         actionInfo = findViewById(R.id.actionInfo)
+        btnMenu = findViewById(R.id.btnMenu)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
         btnScripts = findViewById(R.id.btnScripts)
@@ -283,6 +285,7 @@ class MainActivity : AppCompatActivity() {
         pseudoInput.addTextChangedListener(surveillerSaisie())
         setupContact()
         btnConnPR.setOnClickListener { ouvrirConnexion("pr") }
+        btnMenu.setOnClickListener { afficherMenuSites() }
         btnConnIG.setOnClickListener { ouvrirConnexion("ig") }
         btnValiderConnexion.setOnClickListener { validerConnexion() }
         btnOuvrirTableau.setOnClickListener { onboarding.visibility = View.GONE }
@@ -665,6 +668,80 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { majText.text = "Vérification impossible (vérifie la connexion)" }
             }
         }.start()
+    }
+
+    // Menu •••: pour chaque site, ouvrir le site, connecter ou déconnecter
+    private fun afficherMenuSites() {
+        var dialogue: AlertDialog? = null
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        val contenu = LinearLayout(this)
+        contenu.orientation = LinearLayout.VERTICAL
+        contenu.setPadding(48, 32, 48, 16)
+
+        val sites = listOf("pr" to "PR.SOCIAL", "ig" to "Instagram")
+        for ((code, nom) in sites) {
+            val connecte = prefs.getBoolean("ok_$code", false)
+
+            val titre = TextView(this)
+            titre.text = nom
+            titre.textSize = 17f
+            titre.typeface = Typeface.SERIF
+            titre.setTextColor(0xFFE5F0FF.toInt())
+            titre.setPadding(0, 24, 0, 4)
+            contenu.addView(titre)
+
+            val etat = TextView(this)
+            etat.text = if (connecte) "● Connecté" else "● En attente de connexion"
+            etat.textSize = 13f
+            etat.setTextColor(if (connecte) VERT else AMBRE)
+            contenu.addView(etat)
+
+            val ligne = LinearLayout(this)
+            ligne.orientation = LinearLayout.HORIZONTAL
+            ligne.setPadding(0, 8, 0, 8)
+
+            val ouvrir = Button(this)
+            ouvrir.text = "Ouvrir le site"
+            ouvrir.typeface = Typeface.SERIF
+            ouvrir.setBackgroundResource(R.drawable.btn_bg)
+            ouvrir.setTextColor(0xFFE5F0FF.toInt())
+            ouvrir.setOnClickListener {
+                dialogue?.dismiss()
+                afficherWeb(if (code == "pr") PR_URL else IG_URL)
+            }
+            ligne.addView(ouvrir, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            val action = Button(this)
+            action.typeface = Typeface.SERIF
+            if (connecte) {
+                action.text = "Déconnecter"
+                action.setBackgroundColor(0xFFFF2D55.toInt())
+                action.setTextColor(0xFFFFFFFF.toInt())
+                action.setOnClickListener {
+                    prefs.edit().putBoolean("ok_$code", false).apply()
+                    ajouterMessage("info", "$nom déconnecté")
+                    majOnboarding()
+                    dialogue?.dismiss()
+                }
+            } else {
+                action.text = "Connecter"
+                action.setBackgroundResource(R.drawable.btn_vert)
+                action.setTextColor(FOND)
+                action.setOnClickListener {
+                    dialogue?.dismiss()
+                    ouvrirConnexion(code)
+                }
+            }
+            ligne.addView(action, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            contenu.addView(ligne)
+        }
+
+        dialogue = AlertDialog.Builder(this)
+            .setTitle("Mes comptes")
+            .setView(contenu)
+            .setNegativeButton("Fermer", null)
+            .create()
+        dialogue.show()
     }
 
     // Barre du bas : affiche une page et met en évidence son bouton

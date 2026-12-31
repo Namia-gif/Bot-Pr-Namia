@@ -121,7 +121,9 @@ class OverlayService : Service() {
         val vue = bulle ?: return
         val fond = GradientDrawable()
         fond.shape = GradientDrawable.OVAL
-        fond.setColor(0xFF0B1220.toInt())
+        fond.gradientType = GradientDrawable.RADIAL_GRADIENT
+        fond.gradientRadius = dp(40).toFloat()
+        fond.colors = intArrayOf(0xFF1B2A22.toInt(), 0xFF050805.toInt())
         fond.setStroke(dp(3), if (EtatBot.enMarche) 0xFF12E89B.toInt() else 0xFF64748B.toInt())
         vue.background = fond
     }

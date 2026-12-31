@@ -1,6 +1,7 @@
 package com.namia.prbot
 
 import android.Manifest
+import android.graphics.drawable.GradientDrawable
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
@@ -106,6 +107,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statutIG: TextView
     private lateinit var btnConnPR: Button
     private lateinit var btnConnIG: Button
+    private lateinit var creerPR: TextView
+    private lateinit var creerIG: TextView
     private lateinit var btnOuvrirTableau: Button
     private lateinit var bulleOnbStatut: TextView
     private var modeConnexion = ""
@@ -128,6 +131,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnActionAboJaime: Button
     private lateinit var actionInfo: TextView
     private lateinit var btnMenu: TextView
+    private lateinit var carteConnexion: LinearLayout
+    private var debitKoS = -1.0
+    private var typeReseau = "Connecté"
     private lateinit var bulleMenu: TextView
     private var essaisRates = 0
     private var lienMaj: String? = null
@@ -160,6 +166,7 @@ class MainActivity : AppCompatActivity() {
         majMenu()
         demarrerSplash()
         handler.post(tick)
+        handler.post(mesureRunnable)
         if (intent?.action == OverlayService.ACTION_BASCULER) {
             handler.postDelayed({ basculerDepuisBulle() }, 1200)
         }
@@ -214,6 +221,7 @@ class MainActivity : AppCompatActivity() {
         btnActionAboJaime = findViewById(R.id.btnActionAboJaime)
         actionInfo = findViewById(R.id.actionInfo)
         btnMenu = findViewById(R.id.btnMenu)
+        carteConnexion = findViewById(R.id.carteConnexion)
         bulleMenu = findViewById(R.id.bulleMenu)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
@@ -255,6 +263,8 @@ class MainActivity : AppCompatActivity() {
         statutIG = findViewById(R.id.statutIG)
         btnConnPR = findViewById(R.id.btnConnPR)
         btnConnIG = findViewById(R.id.btnConnIG)
+        creerPR = findViewById(R.id.creerPR)
+        creerIG = findViewById(R.id.creerIG)
         btnOuvrirTableau = findViewById(R.id.btnOuvrirTableau)
         bulleOnbStatut = findViewById(R.id.bulleOnbStatut)
         switchBulle = findViewById(R.id.switchBulle)
@@ -288,9 +298,11 @@ class MainActivity : AppCompatActivity() {
         codeInput.addTextChangedListener(surveillerSaisie())
         pseudoInput.addTextChangedListener(surveillerSaisie())
         setupContact()
-        btnConnPR.setOnClickListener { ouvrirConnexion("pr") }
+        btnConnPR.setOnClickListener { gererCompte("pr") }
+        creerPR.setOnClickListener { ouvrirInscription("pr") }
+        creerIG.setOnClickListener { ouvrirInscription("ig") }
         btnMenu.setOnClickListener { afficherMenuSites() }
-        btnConnIG.setOnClickListener { ouvrirConnexion("ig") }
+        btnConnIG.setOnClickListener { gererCompte("ig") }
         btnValiderConnexion.setOnClickListener { validerConnexion() }
         btnOuvrirTableau.setOnClickListener { onboarding.visibility = View.GONE }
         switchBulle.setOnCheckedChangeListener { _, coche ->
@@ -300,6 +312,28 @@ class MainActivity : AppCompatActivity() {
             }
             appliquerBulle(coche && Settings.canDrawOverlays(this))
         }
+    }
+
+    // Bouton du compte : Déconnecter si connecté, sinon Connecter
+    private fun gererCompte(site: String) {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        if (prefs.getBoolean("ok_$site", false)) {
+            prefs.edit().putBoolean("ok_$site", false).apply()
+            ajouterMessage("info", if (site == "pr") "PR.SOCIAL déconnecté" else "Instagram déconnecté")
+            majOnboarding()
+        } else {
+            ouvrirConnexion(site)
+        }
+    }
+
+    // Lien « Créer un compte » : ouvre la page d'inscription du site dans la fenêtre intégrée
+    private fun ouvrirInscription(site: String) {
+        modeConnexion = site
+        onboarding.visibility = View.GONE
+        dashboard.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+        barreConnexion.visibility = View.VISIBLE
+        webView.loadUrl(if (site == "pr") PR_REGISTER else IG_REGISTER)
     }
 
     // Ouvre la page de connexion du site dans la fenêtre intégrée ; l'utilisateur saisit ses identifiants lui-même
@@ -348,10 +382,16 @@ class MainActivity : AppCompatActivity() {
 
         statutPR.text = if (pr) "✓ Connecté" else "En attente de connexion"
         statutPR.setTextColor(if (pr) VERT else AMBRE)
-        btnConnPR.text = if (pr) "Reconnecter" else "Connecter"
+        btnConnPR.text = if (pr) "Déconnecter" else "Connecter"
+        btnConnPR.setBackgroundResource(if (pr) R.drawable.btn_stop else R.drawable.btn_vert)
+        btnConnPR.setTextColor(if (pr) 0xFFFFFFFF.toInt() else FOND)
+        creerPR.visibility = if (pr) View.GONE else View.VISIBLE
         statutIG.text = if (ig) "✓ Connecté" else "En attente de connexion"
         statutIG.setTextColor(if (ig) VERT else AMBRE)
-        btnConnIG.text = if (ig) "Reconnecter" else "Connecter"
+        btnConnIG.text = if (ig) "Déconnecter" else "Connecter"
+        btnConnIG.setBackgroundResource(if (ig) R.drawable.btn_stop else R.drawable.btn_vert)
+        btnConnIG.setTextColor(if (ig) 0xFFFFFFFF.toInt() else FOND)
+        creerIG.visibility = if (ig) View.GONE else View.VISIBLE
 
         val bulleActive = Settings.canDrawOverlays(this)
         switchBulle.isChecked = bulleActive
@@ -359,10 +399,10 @@ class MainActivity : AppCompatActivity() {
         bulleOnbStatut.setTextColor(if (bulleActive) VERT else GRIS)
 
         // Le tableau de bord reste accessible même sans compte connecté
-        btnOuvrirTableau.isEnabled = true
+        btnOuvrirTableau.isEnabled = pret
         btnOuvrirTableau.setBackgroundResource(if (pret) R.drawable.btn_vert else R.drawable.btn_bg)
         btnOuvrirTableau.setTextColor(if (pret) FOND else GRIS)
-        avertissementOnb.text = "Comptes non connectés : certaines fonctions seront limitées."
+        avertissementOnb.text = "Connectez vos deux comptes pour continuer."
         avertissementOnb.visibility = if (pret) View.GONE else View.VISIBLE
     }
 
@@ -562,20 +602,82 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Connexion : Wi-Fi ou 4G, avec le débit estimé par le système
+    // Type de réseau (Wi-Fi, 4G) : la mesure du débit est faite à part
     private fun majConnexion() {
         val cm = getSystemService(ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-        if (caps == null) {
-            connexionText.text = "❌ Hors ligne"
-            return
+        typeReseau = when {
+            caps == null -> "Hors ligne"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "4G"
+            else -> "Connecté"
         }
-        val mbps = caps.linkDownstreamBandwidthKbps / 1000
-        val debit = if (mbps > 0) " · environ $mbps Mb/s" else ""
-        connexionText.text = when {
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "📶 Wi-Fi$debit"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "📱 4G$debit"
-            else -> "🌐 Connecté$debit"
+        majConnexionCouleur()
+    }
+
+    // Mesure réelle : télécharge un petit fichier et calcule le débit en Ko/s
+    private val mesureRunnable = object : Runnable {
+        override fun run() {
+            mesurerDebit()
+            handler.postDelayed(this, 30000L)
         }
+    }
+
+    private fun mesurerDebit() {
+        Thread {
+            try {
+                val debut = System.nanoTime()
+                val connexion = java.net.URL("https://speed.cloudflare.com/__down?bytes=200000").openConnection() as java.net.HttpURLConnection
+                connexion.connectTimeout = 8000
+                connexion.readTimeout = 8000
+                val flux = connexion.inputStream
+                val tampon = ByteArray(8192)
+                var total = 0L
+                var lu = flux.read(tampon)
+                while (lu > 0) {
+                    total += lu
+                    lu = flux.read(tampon)
+                }
+                flux.close()
+                connexion.disconnect()
+                val secondes = (System.nanoTime() - debut) / 1_000_000_000.0
+                val kos = if (secondes > 0) total / 1024.0 / secondes else 0.0
+                runOnUiThread {
+                    debitKoS = kos
+                    majConnexion()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    debitKoS = -1.0
+                    majConnexion()
+                }
+            }
+        }.start()
+    }
+
+    // Couleur de la carte : vert ≥ 100 Ko/s, ambre ≥ 50, rouge clair ≥ 25, gris sinon ou hors ligne
+    private fun majConnexionCouleur() {
+        val hors = typeReseau == "Hors ligne" || debitKoS < 0
+        val couleur = when {
+            hors -> GRIS
+            debitKoS >= 100 -> VERT
+            debitKoS >= 50 -> AMBRE
+            debitKoS >= 25 -> 0xFFF87171.toInt()
+            else -> GRIS
+        }
+        connexionText.text = if (hors) {
+            "❌ Hors ligne"
+        } else {
+            "📶 $typeReseau · ${debitKoS.toInt()} Ko/s"
+        }
+        connexionText.setTextColor(couleur)
+        val haut = (couleur and 0x00FFFFFF) or 0x44000000
+        val bas = (couleur and 0x00FFFFFF) or 0x0D000000
+        val fond = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(haut, bas))
+        fond.cornerRadius = 18f * resources.displayMetrics.density
+        fond.setStroke((1 * resources.displayMetrics.density).toInt(), couleur)
+        carteConnexion.background = fond
+        carteConnexion.elevation = 6f * resources.displayMetrics.density
     }
 
     // Bulle flottante : autorisation seulement pour l'instant
@@ -734,7 +836,7 @@ class MainActivity : AppCompatActivity() {
             action.typeface = Typeface.SERIF
             if (connecte) {
                 action.text = "Déconnecter"
-                action.setBackgroundColor(0xFFFF2D55.toInt())
+                action.setBackgroundResource(R.drawable.btn_stop)
                 action.setTextColor(0xFFFFFFFF.toInt())
                 action.setOnClickListener {
                     prefs.edit().putBoolean("ok_$code", false).apply()
@@ -912,6 +1014,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PR_URL = "https://pr.social/tasks"
         private const val PR_LOGIN = "https://pr.social/login"
+        private const val PR_REGISTER = "https://pr.social/register"
+        private const val IG_REGISTER = "https://www.instagram.com/accounts/emailsignup/"
         private val VERT = 0xFF12E89B.toInt()
         private val AMBRE = 0xFFFBBF24.toInt()
         private val GRIS = 0xFF64748B.toInt()

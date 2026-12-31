@@ -506,7 +506,8 @@
                         android:background="@drawable/card_bg"
             android:elevation="6dp"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="12dp"
+                    android:id="@+id/carteConnexion">
 
                         <TextView
             android:fontFamily="serif"
@@ -760,7 +761,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#0a1020"
+            android:background="@drawable/card_bg"
+            android:elevation="6dp"
             android:orientation="horizontal"
             android:padding="6dp">
 
@@ -830,7 +832,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#0a1020"
+        android:background="@drawable/card_bg"
+            android:elevation="6dp"
         android:padding="12dp"
         android:visibility="gone">
 

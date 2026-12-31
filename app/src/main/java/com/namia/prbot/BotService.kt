@@ -13,10 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
-/**
- * Service de premier plan : garde le processus vivant et affiche une notification
- * tant que le bot tourne. Android le suspend beaucoup moins facilement.
- */
+// Service de premier plan : garde le bot actif et affiche un message court dans la notification
 class BotService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -27,7 +24,7 @@ class BotService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val texte = intent?.getStringExtra(EXTRA_TEXT) ?: "Bot en marche"
+        val texte = intent?.getStringExtra(EXTRA_TEXT) ?: "En veille · 0/50"
         val notification = construire(texte)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -51,9 +48,9 @@ class BotService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CANAL)
-            .setContentTitle("Namia PR Bot")
+            .setContentTitle("Namia Bot PR · Turbo")
             .setContentText(texte)
-            .setSmallIcon(android.R.drawable.ic_popup_sync)
+            .setSmallIcon(R.drawable.ic_notif_n)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(ouvrir)
@@ -65,7 +62,7 @@ class BotService : Service() {
         const val NOTIF_ID = 1
         const val EXTRA_TEXT = "texte"
 
-        /** Démarre le service ou met à jour le texte de la notification. */
+        // Démarre le service ou met à jour le message de la notification
         fun mettreAJour(context: Context, texte: String) {
             ContextCompat.startForegroundService(
                 context,

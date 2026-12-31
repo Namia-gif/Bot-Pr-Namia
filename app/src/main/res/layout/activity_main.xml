@@ -26,6 +26,60 @@
                     android:orientation="vertical"
                     android:padding="12dp">
 
+                    <!-- En-tête -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:background="@drawable/cercle_n"
+                            android:fontFamily="serif"
+                            android:gravity="center"
+                            android:text="N"
+                            android:textColor="#e5f0ff"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="serif"
+                                android:text="Namia PR Bot"
+                                android:textColor="#e5f0ff"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="PR.SOCIAL × INSTAGRAM"
+                                android:textColor="#64748b"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/badgeAccueil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:text="● EN ATTENTE"
+                            android:textColor="#FBBF24"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
                     <!-- Onglets -->
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -113,6 +167,72 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="0 / 50"
+                            android:textColor="#93c5fd"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Type d'action -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/card_bg"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:text="Type d'action"
+                            android:textColor="#93c5fd"
+                            android:textSize="13sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/btnActionJaime"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/btn_bg"
+                                android:fontFamily="serif"
+                                android:text="J'aime"
+                                android:textColor="#e5f0ff" />
+
+                            <Button
+                                android:id="@+id/btnActionAbo"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/btn_bg"
+                                android:fontFamily="serif"
+                                android:text="Abonnement"
+                                android:textColor="#e5f0ff" />
+
+                            <Button
+                                android:id="@+id/btnActionAboJaime"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/btn_bg"
+                                android:fontFamily="serif"
+                                android:text="Abo + J'aime"
+                                android:textColor="#e5f0ff" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/actionInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="serif"
                             android:textColor="#93c5fd"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -1083,14 +1203,28 @@
         android:layout_height="match_parent"
         android:background="#0b1220">
 
-        <!-- Logo au centre : il fait un tour complet puis disparaît -->
-        <ImageView
-            android:id="@+id/splashLogo"
-            android:layout_width="128dp"
-            android:layout_height="128dp"
+        <!-- Centre : texte lettre par lettre, puis petit anneau qui tourne -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:contentDescription="Logo Namia Bot PR Turbo"
-            android:src="@mipmap/ic_launcher" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/splashLettres"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <ImageView
+                android:id="@+id/splashAnneau"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="18dp"
+                android:contentDescription="Chargement"
+                android:src="@drawable/anneau_splash" />
+        </LinearLayout>
 
         <!-- Pied de page -->
         <LinearLayout
@@ -1110,7 +1244,6 @@
                 android:textSize="14sp" />
 
             <TextView
-            android:fontFamily="serif"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

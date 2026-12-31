@@ -85,7 +85,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var consoleText: TextView
     private lateinit var consoleScroll: ScrollView
     private lateinit var splash: View
-    private lateinit var splashLogo: ImageView
+    private lateinit var splashLettres: LinearLayout
+    private lateinit var splashAnneau: ImageView
     private lateinit var activation: View
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
@@ -109,6 +110,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bulleOnbStatut: TextView
     private var modeConnexion = ""
     private lateinit var switchBulle: Switch
+    private lateinit var badgeAccueil: TextView
     private lateinit var avertissementOnb: TextView
 
     private var running = false
@@ -120,6 +122,11 @@ class MainActivity : AppCompatActivity() {
     private var debut = 0L
     private var dernierRetour = 0L
     private var vitesse = "Prudente"
+    private var modeAction = "abo_jaime"
+    private lateinit var btnActionJaime: Button
+    private lateinit var btnActionAbo: Button
+    private lateinit var btnActionAboJaime: Button
+    private lateinit var actionInfo: TextView
     private var essaisRates = 0
     private var lienMaj: String? = null
     private val messages = mutableListOf<String>()
@@ -143,11 +150,35 @@ class MainActivity : AppCompatActivity() {
         configurerWebView()
         ecouter()
         choisirVitesse("Prudente")
+        modeAction = getSharedPreferences(PREF, MODE_PRIVATE).getString("mode_action", "abo_jaime") ?: "abo_jaime"
+        afficherAction()
         majAffichage()
         majConnexion()
         majBulle()
         demarrerSplash()
         handler.post(tick)
+        if (intent?.action == OverlayService.ACTION_BASCULER) {
+            handler.postDelayed({ basculerDepuisBulle() }, 1200)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.action == OverlayService.ACTION_BASCULER) basculerDepuisBulle()
+    }
+
+    // Lance ou arrête le bot depuis la bulle, puis revient à l'application précédente
+    private fun basculerDepuisBulle() {
+        val actif = getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("active", false)
+        if (!actif) return
+        if (running) arreter() else demarrer()
+        moveTaskToBack(true)
+    }
+
+    private fun appliquerBulle(on: Boolean) {
+        getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("bulle_on", on).apply()
+        val intention = Intent(this, OverlayService::class.java)
+        if (on) startService(intention) else stopService(intention)
     }
 
     override fun onResume() {
@@ -174,6 +205,10 @@ class MainActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         progressText = findViewById(R.id.progressText)
         btnLancer = findViewById(R.id.btnLancer)
+        btnActionJaime = findViewById(R.id.btnActionJaime)
+        btnActionAbo = findViewById(R.id.btnActionAbo)
+        btnActionAboJaime = findViewById(R.id.btnActionAboJaime)
+        actionInfo = findViewById(R.id.actionInfo)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
         btnScripts = findViewById(R.id.btnScripts)
@@ -197,7 +232,8 @@ class MainActivity : AppCompatActivity() {
         consoleText = findViewById(R.id.consoleText)
         consoleScroll = findViewById(R.id.consoleScroll)
         splash = findViewById(R.id.splash)
-        splashLogo = findViewById(R.id.splashLogo)
+        splashLettres = findViewById(R.id.splashLettres)
+        splashAnneau = findViewById(R.id.splashAnneau)
         activation = findViewById(R.id.activation)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
@@ -216,12 +252,16 @@ class MainActivity : AppCompatActivity() {
         btnOuvrirTableau = findViewById(R.id.btnOuvrirTableau)
         bulleOnbStatut = findViewById(R.id.bulleOnbStatut)
         switchBulle = findViewById(R.id.switchBulle)
+        badgeAccueil = findViewById(R.id.badgeAccueil)
         avertissementOnb = findViewById(R.id.avertissementOnb)
         progressBar.max = OBJECTIF
     }
 
     private fun ecouter() {
         btnLancer.setOnClickListener { if (running) arreter() else demarrer() }
+        btnActionJaime.setOnClickListener { choisirAction("jaime") }
+        btnActionAbo.setOnClickListener { choisirAction("abo") }
+        btnActionAboJaime.setOnClickListener { choisirAction("abo_jaime") }
         tabPR.setOnClickListener { afficherWeb(PR_URL) }
         tabIG.setOnClickListener { afficherWeb(IG_URL) }
         btnScripts.setOnClickListener { basculerScripts() }
@@ -233,6 +273,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 switchBulleDash.isChecked = false
             }
+            appliquerBulle(coche && Settings.canDrawOverlays(this))
         }
         btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
         btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
@@ -250,6 +291,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 switchBulle.isChecked = false
             }
+            appliquerBulle(coche && Settings.canDrawOverlays(this))
         }
     }
 
@@ -294,6 +336,8 @@ class MainActivity : AppCompatActivity() {
         onboardCompteur.text = "$nombre / 2 comptes prêts"
         badgePret.text = if (pret) "● PRÊT" else "● EN ATTENTE"
         badgePret.setTextColor(if (pret) VERT else AMBRE)
+        badgeAccueil.text = if (pret) "● PRÊT" else "● EN ATTENTE"
+        badgeAccueil.setTextColor(if (pret) VERT else AMBRE)
 
         statutPR.text = if (pr) "✓ Connecté" else "En attente de connexion"
         statutPR.setTextColor(if (pr) VERT else AMBRE)
@@ -398,6 +442,13 @@ class MainActivity : AppCompatActivity() {
             paused -> "Bot : En pause"
             else -> "Bot : En cours"
         }
+        btnActionJaime.isEnabled = !running
+        btnActionAbo.isEnabled = !running
+        btnActionAboJaime.isEnabled = !running
+        EtatBot.enMarche = running
+        EtatBot.enPause = paused
+        EtatBot.validees = validees
+        EtatBot.gain = gainTotal
         tachesText.text = (validees + refusees + prises).toString()
         valideText.text = validees.toString()
         refuseText.text = refusees.toString()
@@ -450,6 +501,41 @@ class MainActivity : AppCompatActivity() {
         btnScripts.text = if (visible) "Afficher" else "Masquer"
     }
 
+    // Type d'action : J'aime, Abonnement ou Abo + J'aime (verrouillé pendant que le bot tourne)
+    private fun choisirAction(mode: String) {
+        if (running) {
+            log("Arrêtez le bot pour changer le type d'action")
+            return
+        }
+        modeAction = mode
+        getSharedPreferences(PREF, MODE_PRIVATE).edit().putString("mode_action", mode).apply()
+        afficherAction()
+        val libelle = when (mode) {
+            "jaime" -> "J'aime"
+            "abo" -> "Abonnement"
+            else -> "Abo + J'aime"
+        }
+        log("Type d'action : $libelle")
+    }
+
+    private fun afficherAction() {
+        val boutons = mapOf(
+            "jaime" to btnActionJaime,
+            "abo" to btnActionAbo,
+            "abo_jaime" to btnActionAboJaime
+        )
+        boutons.forEach { (mode, bouton) ->
+            val choisi = mode == modeAction
+            bouton.setBackgroundResource(if (choisi) R.drawable.btn_vert else R.drawable.btn_bg)
+            bouton.setTextColor(if (choisi) FOND else 0xFFE5F0FF.toInt())
+        }
+        actionInfo.text = when (modeAction) {
+            "jaime" -> "J'aime : le bot ne fait que des likes."
+            "abo" -> "Abonnement : le bot ne fait que des abonnements."
+            else -> "Abo + J'aime : le bot fait les abonnements et les likes."
+        }
+    }
+
     // Vitesse : Prudente (bleu) ou Normal (vert). Haute vitesse reste désactivée (rouge).
     private fun choisirVitesse(nom: String) {
         vitesse = nom
@@ -486,6 +572,9 @@ class MainActivity : AppCompatActivity() {
     private fun majBulle() {
         val active = Settings.canDrawOverlays(this)
         switchBulleDash.isChecked = active
+        if (active && getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("bulle_on", false)) {
+            startService(Intent(this, OverlayService::class.java))
+        }
         bulleText.text = if (active) {
             "Activée · visible dans l'app et hors de l'app"
         } else {
@@ -587,19 +676,29 @@ class MainActivity : AppCompatActivity() {
         bouton.setBackgroundResource(R.drawable.tab_selected)
     }
 
-    // Écran d'accueil : le logo fait un tour complet en 0,7 s, puis fondu vers le tableau de bord
+    // Écran d'accueil : « Namia Bot » apparaît lettre par lettre, l'anneau tourne une fois, puis fondu
     private fun demarrerSplash() {
-        val tour = ObjectAnimator.ofFloat(splashLogo, View.ROTATION, 0f, 360f)
+        val texte = "Namia Bot"
+        splashLettres.removeAllViews()
+        texte.forEachIndexed { i, caractere ->
+            val lettre = TextView(this)
+            lettre.text = caractere.toString()
+            lettre.textSize = 30f
+            lettre.typeface = Typeface.SERIF
+            lettre.setTextColor(if (i >= 6) VERT else 0xFFF1F5F9.toInt())
+            lettre.alpha = 0f
+            splashLettres.addView(lettre)
+            lettre.animate().alpha(1f).setStartDelay(i * 80L).setDuration(80L).start()
+        }
+        val tour = ObjectAnimator.ofFloat(splashAnneau, View.ROTATION, 0f, 360f)
         tour.duration = 700L
-        tour.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                splash.animate().alpha(0f).setDuration(200).withEndAction {
-                    splash.visibility = View.GONE
-                    verifierActivation()
-                }.start()
-            }
-        })
         tour.start()
+        handler.postDelayed({
+            splash.animate().alpha(0f).setDuration(200).withEndAction {
+                splash.visibility = View.GONE
+                verifierActivation()
+            }.start()
+        }, 900L)
     }
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
@@ -689,7 +788,7 @@ class MainActivity : AppCompatActivity() {
                 gainTotal += gain
                 ajouterMessage("validee", "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
                 majAffichage()
-                if (running) BotService.mettreAJour(this@MainActivity, "Tâches validées : $validees")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche validée · +\$" + String.format(Locale.US, "%.4f", gain))
             }
         }
 
@@ -698,6 +797,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 refusees++
                 ajouterMessage("refusee", "Tâche refusée")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche refusée")
                 majAffichage()
             }
         }
@@ -707,6 +807,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 prises++
                 ajouterMessage("prise", "Tâche déjà prise ou TP")
+                if (running) BotService.mettreAJour(this@MainActivity, "Tâche déjà prise")
                 majAffichage()
             }
         }

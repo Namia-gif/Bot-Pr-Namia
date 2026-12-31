@@ -128,6 +128,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnActionAboJaime: Button
     private lateinit var actionInfo: TextView
     private lateinit var btnMenu: TextView
+    private lateinit var bulleMenu: TextView
     private var essaisRates = 0
     private var lienMaj: String? = null
     private val messages = mutableListOf<String>()
@@ -156,6 +157,7 @@ class MainActivity : AppCompatActivity() {
         majAffichage()
         majConnexion()
         majBulle()
+        majMenu()
         demarrerSplash()
         handler.post(tick)
         if (intent?.action == OverlayService.ACTION_BASCULER) {
@@ -186,6 +188,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         majBulle()
         if (::onboarding.isInitialized) majOnboarding()
+        majMenu()
     }
 
     override fun onDestroy() {
@@ -211,6 +214,7 @@ class MainActivity : AppCompatActivity() {
         btnActionAboJaime = findViewById(R.id.btnActionAboJaime)
         actionInfo = findViewById(R.id.actionInfo)
         btnMenu = findViewById(R.id.btnMenu)
+        bulleMenu = findViewById(R.id.bulleMenu)
         tabPR = findViewById(R.id.tabPR)
         tabIG = findViewById(R.id.tabIG)
         btnScripts = findViewById(R.id.btnScripts)
@@ -670,10 +674,22 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    // Message vers ••• et point vert : visibles seulement si un compte est connecté, jusqu'au premier appui
+    private fun majMenu() {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        val nombre = (if (prefs.getBoolean("ok_pr", false)) 1 else 0) + (if (prefs.getBoolean("ok_ig", false)) 1 else 0)
+        val vu = prefs.getBoolean("menu_vu", false)
+        bulleMenu.text = "▲\nTouchez ••• pour déconnecter ou ouvrir votre compte PR.SOCIAL ou Instagram."
+        bulleMenu.visibility = if (nombre >= 1 && !vu) View.VISIBLE else View.GONE
+        btnMenu.setBackgroundResource(if (vu) R.drawable.btn_bg else R.drawable.btn_menu_point)
+    }
+
     // Menu •••: pour chaque site, ouvrir le site, connecter ou déconnecter
     private fun afficherMenuSites() {
         var dialogue: AlertDialog? = null
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        prefs.edit().putBoolean("menu_vu", true).apply()
+        majMenu()
         val contenu = LinearLayout(this)
         contenu.orientation = LinearLayout.VERTICAL
         contenu.setPadding(48, 32, 48, 16)

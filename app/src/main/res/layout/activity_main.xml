@@ -91,6 +91,19 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Message vers les trois points -->
+                    <TextView
+                        android:id="@+id/bulleMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bulle_blanche"
+                        android:fontFamily="serif"
+                        android:padding="12dp"
+                        android:textColor="#050505"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
                     <!-- Onglets -->
                     <LinearLayout
                         android:layout_width="match_parent"

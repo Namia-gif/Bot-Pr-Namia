@@ -1,4 +1,5 @@
 package com.namia.prbot
+import android.text.TextWatcher
 
 import android.Manifest
 import android.net.Uri
@@ -81,8 +82,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var activation: View
     private lateinit var compteEssaiText: TextView
     private lateinit var codeInput: EditText
+    private lateinit var usernameInput: EditText
     private lateinit var erreurText: TextView
-    private lateinit var btnActiver: Button
     private var essaisRates = 0
     private var debutEssai = 0L
     private val dureeEssai = 24 * 60 * 60 * 1000L
@@ -171,7 +172,13 @@ class MainActivity : AppCompatActivity() {
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
         btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
-        btnActiver.setOnClickListener { verifierCode() }
+        codeInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (s?.length == 8) verifierCode()
+            }
+        })
 
         findViewById<TextView>(R.id.btnFacebook).setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61595705709592")))
@@ -307,8 +314,8 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
         activation = findViewById(R.id.activation)
         compteEssaiText = findViewById(R.id.compteEssaiText)
         codeInput = findViewById(R.id.codeInput)
+        usernameInput = findViewById(R.id.usernameInput)
         erreurText = findViewById(R.id.erreurText)
-        btnActiver = findViewById(R.id.btnActiver)
         majText = findViewById(R.id.majText)
         versionText = findViewById(R.id.versionText)
         btnVerifierMaj = findViewById(R.id.btnVerifierMaj)
@@ -729,13 +736,22 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
             return
         }
 
+        val username = usernameInput.text.toString().trim()
         val code = codeInput.text.toString().trim().uppercase(Locale.ROOT)
-        if (code.isEmpty()) return
+
+        if (username.isEmpty()) {
+            erreurText.text = "Entre ton nom d'utilisateur avant le code."
+            codeInput.text.clear()
+            return
+        }
+
+        if (code.length != 8) return
 
         if (EMPREINTES.contains(empreinte(code))) {
             getSharedPreferences(PREF, MODE_PRIVATE).edit()
                 .putBoolean("active", true)
                 .putLong("activation_date", System.currentTimeMillis())
+                .putString("activation_username", username)
                 .apply()
 
             activation.visibility = View.GONE

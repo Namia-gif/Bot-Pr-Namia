@@ -737,7 +737,14 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
         if (!prefs.getBoolean("active", false)) return
 
         val dateActivation = prefs.getLong("activation_date", 0L)
-        val expire = dateActivation <= 0L ||
+
+        // Une date absente ne signifie pas que l'essai est terminé.
+        if (dateActivation <= 0L) {
+            compteEssaiText.visibility = View.GONE
+            return
+        }
+
+        val expire =
             System.currentTimeMillis() - dateActivation >= dureeEssai
 
         if (expire) {
@@ -1010,6 +1017,8 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
             "1f6ae9b694a1e870826ed45e048f5a2068827c1378ca46221040ab2965515128",
             "abc8727107f8775859a638d736c4f3c0e1acd40ae76768503b2605dbb82cb5c9",
             "cee3eee2a3e063522c3373ac7e3a272cbd5f0577ba297d110280b4d9a223c037",
+            "e386ebcc2cac91b240cdf4cca9f9e64d2c3792d4b25255740396a943db95a189",
+            "e50df9c4434414a551ab8d4c3485b63ff4ddfc2ed1116ec277b1dfaabb60e2c4",
         )
         private const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"

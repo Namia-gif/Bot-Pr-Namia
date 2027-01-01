@@ -8,7 +8,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.namia.prbot"
+        applicationId "com.namia.bot"
         minSdk 24
         targetSdk 34
         versionCode 1

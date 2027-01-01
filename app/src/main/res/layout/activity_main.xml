@@ -960,12 +960,12 @@
 
     </LinearLayout>
 
-    <!-- ECRAN DE DEMARRAGE -->
+    <!-- ECRAN DE DEMARRAGE 3D ROYAL -->
     <LinearLayout
         android:id="@+id/splash"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#101B17"
+        android:background="@drawable/splash_background"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp">
@@ -974,34 +974,81 @@
             android:layout_width="140dp"
             android:layout_height="140dp"
             android:contentDescription="Logo Namia Bot"
-            android:src="@drawable/logo" />
+            android:src="@drawable/logo"
+            android:elevation="18dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:text="NAMIA BOT"
-            android:textColor="#FFD778"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textColor="@color/text_metallic"
+            android:textSize="29sp"
+            android:textStyle="bold"
+            android:shadowColor="#35F0A0"
+            android:shadowDx="2"
+            android:shadowDy="3"
+            android:shadowRadius="9" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Automatisez • Gagnez • Progressez"
-            android:textColor="#A9C5B6"
-            android:textSize="13sp" />
+            android:layout_marginTop="10dp"
+            android:fontFamily="serif"
+            android:text="AUTOMATISEZ • GAGNEZ • PROGRESSEZ"
+            android:textColor="#B8D8CA"
+            android:textSize="12sp"
+            android:shadowColor="#35F0A0"
+            android:shadowDx="1"
+            android:shadowDy="2"
+            android:shadowRadius="5" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="42dp"
+            android:fontFamily="serif"
+            android:text="Bienvenue sur Namia Bot"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:shadowColor="#35F0A0"
+            android:shadowDx="2"
+            android:shadowDy="3"
+            android:shadowRadius="8" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="serif"
+            android:text="Une nouvelle expérience commence ici"
+            android:textColor="#C6D5CE"
+            android:textSize="15sp"
+            android:shadowColor="#35F0A0"
+            android:shadowDx="1"
+            android:shadowDy="2"
+            android:shadowRadius="5" />
 
         <ProgressBar
             android:id="@+id/splashBar"
             style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="220dp"
-            android:layout_height="8dp"
-            android:layout_marginTop="30dp"
+            android:layout_width="240dp"
+            android:layout_height="10dp"
+            android:layout_marginTop="42dp"
             android:max="100"
             android:progress="0"
-            android:progressTint="#35F0A0" />
+            android:progressDrawable="@drawable/splash_progress"
+            android:progressBackgroundTint="#263B32" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:fontFamily="serif"
+            android:text="VERSION PREMIUM"
+            android:textColor="#718D80"
+            android:textSize="11sp" />
 
     </LinearLayout>
 

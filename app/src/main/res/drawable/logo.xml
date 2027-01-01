@@ -5,24 +5,17 @@
     android:viewportWidth="120"
     android:viewportHeight="120">
 
-    <!-- Fond : cercle bleu nuit -->
     <path
-        android:fillColor="#0b2a4a"
-        android:pathData="M60,60 m-56,0 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0" />
+        android:fillColor="#101B17"
+        android:pathData="M60,4 A56,56 0 1,1 60,116 A56,56 0 1,1 60,4 Z"/>
 
-    <!-- Anneau bleu givré -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#38bdf8"
-        android:strokeWidth="4"
-        android:pathData="M60,60 m-50,0 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0" />
+        android:strokeColor="#35F0A0"
+        android:strokeWidth="3"
+        android:pathData="M60,9 A51,51 0 1,1 60,111 A51,51 0 1,1 60,9 Z"/>
 
-    <!-- Flocon : trois branches et leurs petites pointes -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#e0f2fe"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:pathData="M60,24 L60,96 M36.8,37.2 L83.2,82.8 M83.2,37.2 L36.8,82.8
-                          M60,30 L54,36 M60,30 L66,36 M60,90 L54,84 M60,90 L66,84" />
+        android:fillColor="#FFD778"
+        android:pathData="M35,85 L35,35 L44,35 L76,70 L76,35 L85,35 L85,85 L76,85 L44,50 L44,85 Z"/>
 </vector>

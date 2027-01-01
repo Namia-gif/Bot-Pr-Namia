@@ -2,340 +2,585 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0b1220">
+    android:background="#080D12">
 
     <LinearLayout
         android:id="@+id/dashboard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="#080D12">
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- Page Accueil : onglets, statut, commandes, vitesse, connexion -->
+            <!-- ACCUEIL -->
             <ScrollView
                 android:id="@+id/pageAccueil"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:fillViewport="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
+                    <!-- IDENTITE -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
-                        android:orientation="horizontal"
-                        android:padding="8dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <Button
-                            android:id="@+id/tabPR"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_margin="2dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/tab_selected"
-                            android:text="PR.SOCIAL"
-                            android:textColor="#e5f0ff" />
+                        <TextView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:gravity="center"
+                            android:text="N"
+                            android:textColor="#080D12"
+                            android:textSize="29sp"
+                            android:textStyle="bold"
+                            android:background="#D6AE58" />
 
-                        <Button
-                            android:id="@+id/tabIG"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="2dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/btn_bg"
-                            android:text="Instagram"
-                            android:textColor="#e5f0ff" />
+                            android:orientation="vertical"
+                            android:layout_marginStart="12dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Namia PR Bot ✓"
+                                android:textColor="#F3F5F0"
+                                android:textSize="19sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Automatisez • Gagnez • Progressez"
+                                android:textColor="#91A49A"
+                                android:textSize="11sp" />
+                        </LinearLayout>
                     </LinearLayout>
 
+                    <!-- BIENVENUE -->
                     <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:orientation="vertical"
+                        android:padding="18dp"
+                        android:background="#12251D">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Bonjour, utilisateur !"
+                            android:textColor="#F4F5EF"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Votre bot est prêt à travailler."
+                            android:textColor="#A7B8AD"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+
+                    <TextView
+                        android:id="@+id/compteEssaiText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
+                        android:padding="14dp"
+                        android:gravity="center"
+                        android:text="Essai gratuit : 24h00"
+                        android:textColor="#D6AE58"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:background="#12251D" />
+
+                    <!-- CONNEXION DES COMPTES -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#17251F">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CONNECTEZ VOS COMPTES"
+        android:textColor="#D6AE58"
+        android:textSize="12sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Préparez votre espace Namia"
+        android:textColor="#F3F5F0"
+        android:textSize="18sp"
+        android:textStyle="bold"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cartePR"
+            android:layout_width="0dp"
+            android:layout_height="110dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="5dp"
+            android:padding="12dp"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="#26372E"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PR.SOCIAL"
+                android:textColor="#D6AE58"
+                android:textStyle="bold"
+                android:textSize="16sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Se connecter"
+                android:textColor="#F3F5F0"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/carteIG"
+            android:layout_width="0dp"
+            android:layout_height="110dp"
+            android:layout_weight="1"
+            android:layout_marginStart="5dp"
+            android:padding="12dp"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="#26372E"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="INSTAGRAM"
+                android:textColor="#D6AE58"
+                android:textStyle="bold"
+                android:textSize="16sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Se connecter"
+                android:textColor="#F3F5F0"
+                android:textSize="12sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>       
+           
+                    <!-- BOOSTER VOTRE COMPTE -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#292315">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="🚀"
+            android:textSize="28sp"/>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Booster votre compte"
+                android:textColor="#F4F5EF"
+                android:textSize="17sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Une fonctionnalité bientôt disponible."
+                android:textColor="#C5BFAE"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/switchBoost"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:enabled="false"
+            android:contentDescription="Boost bientôt disponible"/>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="12dp"
+        android:padding="8dp"
+        android:text="◷ BIENTÔT"
+        android:textColor="#E8BD55"
+        android:textStyle="bold"
+        android:background="#493817"/>
+</LinearLayout>             
+
+                    <!-- CONTROLE DU BOT -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="16dp"
+                        android:background="#121A19">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CONTRÔLE DU BOT"
+                            android:textColor="#D6AE58"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/statusText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
                             android:text="Bot : Arrêté"
-                            android:textColor="#e5f0ff"
-                            android:textSize="18sp"
+                            android:textColor="#F4F5EF"
+                            android:textSize="22sp"
                             android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/countersText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textColor="#93c5fd"
-                            android:textSize="14sp" />
 
                         <TextView
                             android:id="@+id/durationText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
                             android:text="Durée : 00:00"
-                            android:textColor="#93c5fd"
-                            android:textSize="14sp" />
+                            android:textColor="#A7B8AD"
+                            android:textSize="13sp" />
 
                         <ProgressBar
                             android:id="@+id/progressBar"
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="match_parent"
-                            android:layout_height="10dp"
-                            android:layout_marginTop="14dp"
+                            android:layout_height="8dp"
+                            android:layout_marginTop="16dp"
                             android:max="50"
-                            android:progress="0" />
+                            android:progress="0"
+                            android:progressTint="#D6AE58"
+                            android:progressBackgroundTint="#29362F" />
 
                         <TextView
                             android:id="@+id/progressText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_gravity="end"
                             android:text="0 / 50"
-                            android:textColor="#93c5fd"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                            android:textColor="#D6AE58"
+                            android:textSize="12sp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <Button
                                 android:id="@+id/btnStart"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/btn_start"
-                                android:text="Démarrer"
-                                android:textColor="#ffffff" />
+                                android:text="▶ Lancer"
+                                android:textColor="#10150F"
+                                android:textStyle="bold"
+                                android:backgroundTint="#D6AE58" />
 
                             <Button
                                 android:id="@+id/btnPause"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:enabled="false"
+                                android:layout_marginStart="6dp"
                                 android:text="Pause"
-                                android:textColor="#e5f0ff" />
+                                android:textColor="#F4F5EF"
+                                android:backgroundTint="#26372E"
+                                android:enabled="false" />
 
                             <Button
                                 android:id="@+id/btnStop"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/btn_stop"
-                                android:enabled="false"
+                                android:layout_marginStart="6dp"
                                 android:text="Arrêter"
-                                android:textColor="#ffffff" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:orientation="horizontal">
-
-                            <Button
-                                android:id="@+id/btnRefresh"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:text="Actualiser"
-                                android:textColor="#e5f0ff" />
-
-                            <Button
-                                android:id="@+id/btnQuit"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
-                                android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:text="Quitter"
-                                android:textColor="#e5f0ff" />
+                                android:textColor="#F4F5EF"
+                                android:backgroundTint="#482522"
+                                android:enabled="false" />
                         </LinearLayout>
                     </LinearLayout>
 
+                    <!-- COMPTEURS -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:text="APERÇU DES ACTIVITÉS"
+                        android:textColor="#D6AE58"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/countersText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:padding="16dp"
+                        android:background="#121A19"
+                        android:text="Tâches : 0\nValidés : 0\nRefusés : 0\nGain estimé : $0.0000"
+                        android:textColor="#E8EEE8"
+                        android:textSize="15sp"
+                        android:lineSpacingExtra="8dp" />
+
+                    <!-- VITESSE -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
+                        android:layout_marginTop="18dp"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp"
+                        android:background="#121A19">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Vitesse du bot"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
+                            android:text="VITESSE DU BOT"
+                            android:textColor="#D6AE58"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/speedInfo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
+                            android:text="Une tâche à la fois • environ 3 min par tâche"
+                            android:textColor="#91A49A"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/speedInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
                             android:text="Prudente · délais longs, protège le compte"
-                            android:textColor="#93c5fd"
-                            android:textSize="13sp" />
+                            android:textColor="#E8EEE8"
+                            android:textSize="12sp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal">
+                            android:orientation="horizontal"
+                            android:layout_marginTop="8dp">
 
                             <Button
                                 android:id="@+id/btnSpeedPrudent"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/tab_selected"
-                                android:text="Prudente"
-                                android:textColor="#e5f0ff" />
+                                android:text="PRUDENTE"
+                                android:textSize="10sp"
+                                android:textColor="#D6AE58"
+                                android:backgroundTint="#26372E" />
 
                             <Button
                                 android:id="@+id/btnSpeedAuto"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:text="Auto"
-                                android:textColor="#e5f0ff" />
+                                android:layout_marginStart="5dp"
+                                android:text="NORMALE"
+                                android:textSize="10sp"
+                                android:textColor="#F4F5EF"
+                                android:backgroundTint="#26372E" />
 
                             <Button
                                 android:id="@+id/btnSpeedHaute"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="3dp"
+                                android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/btn_bg"
-                                android:enabled="false"
-                                android:text="Haute vitesse"
-                                android:textColor="#64748b" />
+                                android:layout_marginStart="5dp"
+                                android:text="RAPIDE"
+                                android:textSize="10sp"
+                                android:textColor="#F4F5EF"
+                                android:backgroundTint="#26372E"
+                                android:enabled="false" />
                         </LinearLayout>
                     </LinearLayout>
 
+                    <!-- CONNEXION -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
+                        android:layout_marginTop="16dp"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp"
+                        android:background="#12251D">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Connexion"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:text="CONNEXION"
+                            android:textColor="#D6AE58"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/connexionText"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="8dp"
                             android:text="Vérification..."
-                            android:textColor="#93c5fd"
+                            android:textColor="#E8EEE8"
                             android:textSize="14sp" />
                     </LinearLayout>
 
+                    <!-- PLATEFORMES -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/card_bg"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/tabPR"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="PR.SOCIAL"
+                            android:textColor="#10150F"
+                            android:backgroundTint="#D6AE58" />
+
+                        <Button
+                            android:id="@+id/tabIG"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:text="INSTAGRAM"
+                            android:textColor="#F4F5EF"
+                            android:backgroundTint="#26372E" />
+                    </LinearLayout>
+
+                    <!-- MISE A JOUR -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="À propos"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Namia PR Bot"
-                            android:textColor="#93c5fd"
-                            android:textSize="13sp" />
+                        android:padding="16dp"
+                        android:background="#121A19">
 
                         <TextView
                             android:id="@+id/versionText"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:textColor="#93c5fd"
-                            android:textSize="13sp" />
+                            android:text="Version de l'application"
+                            android:textColor="#E8EEE8" />
 
                         <TextView
                             android:id="@+id/majText"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Mise à jour : non vérifiée"
-                            android:textColor="#e5f0ff"
-                            android:textSize="13sp" />
+                            android:layout_marginTop="6dp"
+                            android:text="Mise à jour"
+                            android:textColor="#91A49A" />
 
                         <Button
                             android:id="@+id/btnVerifierMaj"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:background="@drawable/btn_bg"
-                            android:text="Vérifier la mise à jour"
-                            android:textColor="#e5f0ff" />
+                            android:text="Vérifier les mises à jour"
+                            android:textColor="#D6AE58"
+                            android:backgroundTint="#26372E" />
 
                         <Button
                             android:id="@+id/btnTelecharger"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/btn_start"
-                            android:text="Télécharger la nouvelle version"
-                            android:textColor="#ffffff"
+                            android:text="Télécharger"
+                            android:textColor="#10150F"
+                            android:backgroundTint="#D6AE58"
                             android:visibility="gone" />
                     </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnRefresh"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Actualiser"
+                        android:textColor="#F4F5EF"
+                        android:backgroundTint="#26372E" />
+
+                    <Button
+                        android:id="@+id/btnQuit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Quitter"
+                        android:textColor="#F4F5EF"
+                        android:backgroundTint="#482522" />
+
                 </LinearLayout>
             </ScrollView>
 
-            <!-- Page Scripts -->
+            <!-- SCRIPTS -->
             <ScrollView
                 android:id="@+id/pageScripts"
                 android:layout_width="match_parent"
@@ -346,75 +591,68 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
-                    <LinearLayout
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bibliothèque de scripts"
+                        android:textColor="#DDBB70"
+                        android:textSize="23sp"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
+                        android:layout_marginTop="8dp"
+                        android:text="Importe et organise tes scripts depuis ton téléphone."
+                        android:textColor="#AAB8AE"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/btnImporterScript"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="22dp"
+                        android:text="+  IMPORTER UN SCRIPT"
+                        android:textColor="#08120D"
+                        android:textStyle="bold"
+                        android:background="@drawable/btn_start" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="25dp"
+                        android:text="MES SCRIPTS"
+                        android:textColor="#DDBB70"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/listeScripts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="14dp"
+                        android:background="@drawable/card_bg">
 
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/texteAucunScript"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Scripts"
-                                android:textColor="#e5f0ff"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <Button
-                                android:id="@+id/btnScripts"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/btn_bg"
-                                android:text="Afficher"
-                                android:textColor="#e5f0ff" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/scriptsPanel"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="PR.SOCIAL · Actif"
-                                android:textColor="#22c55e"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="Instagram · Bientôt"
-                                android:textColor="#f59e0b"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="Turbo Abonnés · Bientôt"
-                                android:textColor="#f59e0b"
-                                android:textSize="14sp" />
-                        </LinearLayout>
+                            android:text="Aucun script importé pour le moment."
+                            android:gravity="center"
+                            android:padding="20dp"
+                            android:textColor="#AAB8AE"
+                            android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 
-            <!-- Page Messages -->
+
+
+            <!-- MESSAGES -->
             <ScrollView
                 android:id="@+id/pageMessages"
                 android:layout_width="match_parent"
@@ -425,37 +663,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
-                    <LinearLayout
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Messages"
+                        android:textColor="#D6AE58"
+                        android:textSize="23sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/messagesText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Messages"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/messagesText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:fontFamily="monospace"
-                            android:text="Aucun message pour le moment"
-                            android:textColor="#bae6fd"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                        android:layout_marginTop="16dp"
+                        android:padding="16dp"
+                        android:text="Aucun message pour le moment."
+                        android:textColor="#E8EEE8"
+                        android:background="#121A19" />
                 </LinearLayout>
             </ScrollView>
 
-            <!-- Page Historique -->
+            <!-- HISTORIQUE -->
             <ScrollView
                 android:id="@+id/pageHistorique"
                 android:layout_width="match_parent"
@@ -466,37 +696,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
-                    <LinearLayout
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Statistiques et historique"
+                        android:textColor="#D6AE58"
+                        android:textSize="23sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/historiqueText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Historique (10 dernières)"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/historiqueText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:fontFamily="monospace"
-                            android:text="Aucune tâche validée pour le moment"
-                            android:textColor="#bae6fd"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                        android:layout_marginTop="16dp"
+                        android:padding="16dp"
+                        android:text="Aucune activité enregistrée."
+                        android:textColor="#E8EEE8"
+                        android:background="#121A19" />
                 </LinearLayout>
             </ScrollView>
 
-            <!-- Page Console -->
+            <!-- CONSOLE -->
             <ScrollView
                 android:id="@+id/pageConsole"
                 android:layout_width="match_parent"
@@ -507,202 +729,280 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
-                        android:orientation="vertical"
+                        android:text="Console du bot"
+                        android:textColor="#D6AE58"
+                        android:textSize="23sp"
+                        android:textStyle="bold" />
+
+                    <ScrollView
+                        android:id="@+id/consoleScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="420dp"
+                        android:layout_marginTop="16dp"
+                        android:background="#050908"
                         android:padding="12dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Console"
-                            android:textColor="#e5f0ff"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ScrollView
-                            android:id="@+id/consoleScroll"
+                            android:id="@+id/consoleText"
                             android:layout_width="match_parent"
-                            android:layout_height="420dp"
-                            android:layout_marginTop="8dp"
-                            android:background="#070d18"
-                            android:padding="8dp">
-
-                            <TextView
-                                android:id="@+id/consoleText"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="monospace"
-                                android:textColor="#bae6fd"
-                                android:textSize="11sp" />
-                        </ScrollView>
-                    </LinearLayout>
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:textColor="#75D6A0"
+                            android:textSize="12sp" />
+                    </ScrollView>
                 </LinearLayout>
             </ScrollView>
+
         </FrameLayout>
 
-        <!-- Barre de navigation du bas -->
+        <!-- NAVIGATION -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#0a1020"
             android:orientation="horizontal"
-            android:padding="6dp">
+            android:padding="4dp"
+            android:background="#101914">
 
             <Button
                 android:id="@+id/btnNavAccueil"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:background="@drawable/tab_selected"
                 android:text="Accueil"
-                android:textColor="#e5f0ff"
-                android:textSize="11sp" />
+                android:textSize="10sp"
+                android:textColor="#D6AE58"
+                android:backgroundTint="#26372E" />
 
             <Button
                 android:id="@+id/btnNavScripts"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:background="@drawable/btn_bg"
                 android:text="Scripts"
-                android:textColor="#e5f0ff"
-                android:textSize="11sp" />
+                android:textSize="10sp"
+                android:textColor="#E8EEE8"
+                android:backgroundTint="#17231C" />
 
             <Button
                 android:id="@+id/btnNavMessages"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:background="@drawable/btn_bg"
                 android:text="Messages"
-                android:textColor="#e5f0ff"
-                android:textSize="11sp" />
+                android:textSize="10sp"
+                android:textColor="#E8EEE8"
+                android:backgroundTint="#17231C" />
 
             <Button
                 android:id="@+id/btnNavHistorique"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:background="@drawable/btn_bg"
-                android:text="Historique"
-                android:textColor="#e5f0ff"
-                android:textSize="11sp" />
+                android:text="Stats"
+                android:textSize="10sp"
+                android:textColor="#E8EEE8"
+                android:backgroundTint="#17231C" />
 
             <Button
                 android:id="@+id/btnNavConsole"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:background="@drawable/btn_bg"
                 android:text="Console"
-                android:textColor="#e5f0ff"
-                android:textSize="11sp" />
+                android:textSize="10sp"
+                android:textColor="#E8EEE8"
+                android:backgroundTint="#17231C" />
         </LinearLayout>
     </LinearLayout>
 
-    <WebView
-        android:id="@+id/webview"
+    <!-- WEBVIEW AVEC VALIDATION DE SESSION -->
+    <FrameLayout
+        android:id="@+id/webContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:visibility="gone">
 
+        <WebView
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <Button
+            android:id="@+id/btnSessionValidee"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:text="Valider la session"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#16834A"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- ACTIVATION -->
     <LinearLayout
         android:id="@+id/activation"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0b1220"
+        android:background="#101B17"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
         android:visibility="gone">
 
+        <ImageView
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:src="@drawable/logo"
+            android:contentDescription="Logo Namia Bot" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Code d'activation"
-            android:textColor="#e5f0ff"
-            android:textSize="22sp"
+            android:layout_marginTop="16dp"
+            android:text="NAMIA BOT"
+            android:textColor="#FFD778"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Entre le code fourni par le propriétaire de l'application."
-            android:textColor="#93c5fd"
-            android:textSize="14sp" />
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Votre essai gratuit est terminé.\nEntrez votre code pour continuer."
+            android:textColor="#F4F5EF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="CODE D'ACTIVATION"
+            android:textColor="#FFD778"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/codeInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/btn_bg"
+            android:layout_marginTop="14dp"
             android:hint="Code à 8 caractères"
             android:inputType="textCapCharacters"
             android:maxLength="8"
-            android:padding="12dp"
-            android:textColor="#e5f0ff"
-            android:textColorHint="#64748b" />
+            android:padding="14dp"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#91A49A"
+            android:backgroundTint="#35F0A0" />
 
         <TextView
             android:id="@+id/erreurText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="#f87171"
-            android:textSize="14sp" />
+            android:textColor="#FF7777" />
 
         <Button
             android:id="@+id/btnActiver"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/btn_start"
-            android:text="Activer"
-            android:textColor="#ffffff" />
+            android:layout_marginTop="16dp"
+            android:text="ACTIVER MON COMPTE"
+            android:textColor="#10150F"
+            android:textStyle="bold"
+            android:backgroundTint="#FFD778" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnFacebook"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/btn_social"
+                android:gravity="center"
+                android:text="f  Facebook"
+                android:textColor="#7DBBFF"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/btnTelegram"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/btn_social"
+                android:gravity="center"
+                android:text="➤ Telegram"
+                android:textColor="#7DBBFF"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
+    <!-- ECRAN DE DEMARRAGE -->
     <LinearLayout
         android:id="@+id/splash"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0b1220"
+        android:background="#101B17"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="24dp">
 
         <ImageView
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:contentDescription="Logo Namia PR Bot"
-            android:src="@mipmap/ic_launcher" />
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:contentDescription="Logo Namia Bot"
+            android:src="@drawable/logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Namia PR Bot"
-            android:textColor="#e5f0ff"
-            android:textSize="20sp"
+            android:layout_marginTop="22dp"
+            android:text="NAMIA BOT"
+            android:textColor="#FFD778"
+            android:textSize="26sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Automatisez • Gagnez • Progressez"
+            android:textColor="#A9C5B6"
+            android:textSize="13sp" />
 
         <ProgressBar
             android:id="@+id/splashBar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="220dp"
             android:layout_height="8dp"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="30dp"
             android:max="100"
-            android:progress="0" />
+            android:progress="0"
+            android:progressTint="#35F0A0" />
+
     </LinearLayout>
+
 </FrameLayout>

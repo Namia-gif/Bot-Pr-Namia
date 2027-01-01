@@ -4,31 +4,45 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="#0b1524">
+    android:padding="24dp"
+    android:background="#080C0B">
 
     <ImageView
-        android:layout_width="120dp"
-        android:layout_height="120dp"
+        android:layout_width="140dp"
+        android:layout_height="140dp"
         android:src="@drawable/logo"
-        android:contentDescription="Logo" />
+        android:contentDescription="Logo Namia Bot"
+        android:scaleType="fitCenter" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Namia PR Bot"
-        android:textColor="#ffffff"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="22dp"
+        android:text="NAMIA BOT"
+        android:textColor="#E5E7E5"
+        android:textSize="29sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.12" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:padding="8dp"
-        android:background="#e0f2fe"
-        android:text="Namia PR Bot 1.0 • PR Social"
-        android:textColor="#0b2a4a"
-        android:textSize="13sp" />
+        android:layout_marginTop="12dp"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="10dp"
+        android:background="#14251D"
+        android:text="PR.SOCIAL • INSTAGRAM"
+        android:textColor="#35C982"
+        android:textSize="13sp"
+        android:letterSpacing="0.08" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:text="L'EXCELLENCE À CHAQUE INSTANT"
+        android:textColor="#AEB8B1"
+        android:textSize="11sp"
+        android:letterSpacing="0.10" />
 
 </LinearLayout>

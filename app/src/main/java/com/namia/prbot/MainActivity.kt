@@ -67,6 +67,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var connexionText: TextView
     private lateinit var historiqueText: TextView
     private val historique = mutableListOf<String>()
+    private lateinit var homeScreen: View
+    private lateinit var dashboardRoot: View
+    private lateinit var homeBtnPR: Button
+    private lateinit var homeBtnIG: Button
+    private lateinit var homeBtnDashboard: Button
+    private lateinit var homePRStatus: TextView
+    private lateinit var homeIGStatus: TextView
     private lateinit var pageAccueil: View
     private lateinit var pageScripts: View
     private lateinit var pageMessages: View
@@ -147,6 +154,32 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         lierVues()
+
+        val content = findViewById<android.widget.FrameLayout>(android.R.id.content)
+        dashboardRoot = content.getChildAt(0)
+        homeScreen = layoutInflater.inflate(R.layout.screen_home, content, false)
+        content.addView(homeScreen)
+        homeScreen.visibility = View.GONE
+
+        homeBtnPR = homeScreen.findViewById(R.id.homeBtnPR)
+        homeBtnIG = homeScreen.findViewById(R.id.homeBtnIG)
+        homeBtnDashboard = homeScreen.findViewById(R.id.homeBtnDashboard)
+        homePRStatus = homeScreen.findViewById(R.id.homePRStatus)
+        homeIGStatus = homeScreen.findViewById(R.id.homeIGStatus)
+
+        homeBtnPR.setOnClickListener {
+            findViewById<View>(R.id.cartePR).performClick()
+        }
+        homeBtnIG.setOnClickListener {
+            findViewById<View>(R.id.carteIG).performClick()
+        }
+        homeBtnDashboard.setOnClickListener {
+            if (prSessionValidee && instagramSessionValidee) {
+                homeScreen.visibility = View.GONE
+                dashboardRoot.visibility = View.VISIBLE
+                afficherPage(pageAccueil, btnNavAccueil)
+            }
+        }
 
         val sessions = getSharedPreferences("sessions_comptes", MODE_PRIVATE)
         prSessionValidee = sessions.getBoolean("pr_validee", false)
@@ -586,6 +619,67 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
     // L'activation est obligatoire, même pour un essai gratuit.
+
+    private fun actualiserAccueilComptes() {
+        val sessions = getSharedPreferences("sessions_comptes", MODE_PRIVATE)
+        prSessionValidee = sessions.getBoolean("pr_validee", false)
+        instagramSessionValidee = sessions.getBoolean("instagram_validee", false)
+
+        homePRStatus.text = if (prSessionValidee)
+            "Compte connecté et validé" else "Compte non connecté"
+
+        homeIGStatus.text = if (instagramSessionValidee)
+            "Compte connecté et validé" else "Compte non connecté"
+
+        val valide = prSessionValidee && instagramSessionValidee
+        homeBtnDashboard.isEnabled = valide
+        homeBtnDashboard.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.parseColor(
+                    if (valide) "#087A45" else "#343B36"
+                )
+            )
+        )
+        homeBtnDashboard.setTextColor(
+            android.graphics.Color.parseColor(
+                if (valide) "#FFFFFF" else "#AAB8AE"
+            )
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::homeBtnDashboard.isInitialized) {
+            actualiserAccueilComptes()
+        }
+    }
+
+    private fun afficherAccueil() {
+        actualiserAccueilComptes()
+        homePRStatus.text =
+            if (prSessionValidee) "Compte connecté et validé" else "Compte non connecté"
+        homeIGStatus.text =
+            if (instagramSessionValidee) "Compte connecté et validé" else "Compte non connecté"
+
+        val valide = prSessionValidee && instagramSessionValidee
+        homeBtnDashboard.isEnabled = valide
+        homeBtnDashboard.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.parseColor(
+                    if (valide) "#087A45" else "#343B36"
+                )
+            )
+        )
+        homeBtnDashboard.setTextColor(
+            android.graphics.Color.parseColor(
+                if (valide) "#FFFFFF" else "#AAB8AE"
+            )
+        )
+
+        dashboardRoot.visibility = View.GONE
+        homeScreen.visibility = View.VISIBLE
+    }
+
     private fun verifierActivation() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
         val active = prefs.getBoolean("active", false)
@@ -596,6 +690,7 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
             maintenant - dateActivation < dureeEssai
         ) {
             activation.visibility = View.GONE
+            afficherAccueil()
             return
         }
 
@@ -761,6 +856,7 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
             codeInput.text.clear()
             ajouterMessage("info", "Application activée")
             Toast.makeText(this, "Namia Bot activé !", Toast.LENGTH_SHORT).show()
+            afficherAccueil()
         } else {
             essaisRates++
             erreurText.text = "Code incorrect"

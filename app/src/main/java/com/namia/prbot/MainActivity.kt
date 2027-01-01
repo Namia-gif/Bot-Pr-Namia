@@ -585,49 +585,46 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
     }
 
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
+    // L'activation est obligatoire, même pour un essai gratuit.
     private fun verifierActivation() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+        val active = prefs.getBoolean("active", false)
+        val dateActivation = prefs.getLong("activation_date", 0L)
+        val maintenant = System.currentTimeMillis()
 
-        if (prefs.getBoolean("active", false)) {
+        if (active && dateActivation > 0L &&
+            maintenant - dateActivation < dureeEssai
+        ) {
             activation.visibility = View.GONE
             return
         }
 
-        debutEssai = prefs.getLong("debut_essai", 0L)
-
-        if (debutEssai == 0L) {
-            debutEssai = System.currentTimeMillis()
-            prefs.edit().putLong("debut_essai", debutEssai).apply()
+        if (active) {
+            prefs.edit().putBoolean("active", false).apply()
         }
 
-        val tempsRestant = dureeEssai - (System.currentTimeMillis() - debutEssai)
-
-        if (tempsRestant > 0L) {
-            activation.visibility = View.GONE
-            Toast.makeText(
-                this,
-                "Essai gratuit de 24 heures activé !",
-                Toast.LENGTH_LONG
-            ).show()
-        } else {
-            activation.visibility = View.VISIBLE
-            erreurText.text = "Votre essai gratuit de 24 heures est terminé. Entrez votre code d'activation."
-        }
+        activation.visibility = View.VISIBLE
+        compteEssaiText.visibility = View.GONE
+        erreurText.text = "Entrez votre nom d'utilisateur et votre code d'activation à 8 chiffres."
     }
 
-
-
+    // Affiche la durée restante depuis la première activation du code.
     private fun majCompteEssai() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
 
-        if (prefs.getBoolean("active", false)) {
+        if (!prefs.getBoolean("active", false)) {
             compteEssaiText.visibility = View.GONE
             return
         }
 
-        val debut = prefs.getLong("debut_essai", 0L)
-        val restant = (dureeEssai - (System.currentTimeMillis() - debut))
-            .coerceAtLeast(0L)
+        val dateActivation = prefs.getLong("activation_date", 0L)
+        if (dateActivation <= 0L) {
+            compteEssaiText.visibility = View.GONE
+            return
+        }
+
+        val restant = (dureeEssai -
+            (System.currentTimeMillis() - dateActivation)).coerceAtLeast(0L)
 
         val heures = restant / 3600000
         val minutes = (restant % 3600000) / 60000
@@ -635,24 +632,29 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
 
         compteEssaiText.text = String.format(
             Locale.FRANCE,
-            "Essai gratuit : %02d:%02d:%02d restantes",
+            "Validité restante : %02d:%02d:%02d",
             heures, minutes, secondes
         )
         compteEssaiText.visibility = View.VISIBLE
     }
 
+    // Bloque automatiquement l'application après 24 heures.
     private fun verifierExpirationEssai() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
 
-        if (prefs.getBoolean("active", false)) return
+        if (!prefs.getBoolean("active", false)) return
 
-        val debut = prefs.getLong("debut_essai", 0L)
-        if (debut == 0L) return
+        val dateActivation = prefs.getLong("activation_date", 0L)
+        val expire = dateActivation <= 0L ||
+            System.currentTimeMillis() - dateActivation >= dureeEssai
 
-        if (System.currentTimeMillis() - debut >= dureeEssai) {
+        if (expire) {
+            prefs.edit().putBoolean("active", false).apply()
             arreter()
             activation.visibility = View.VISIBLE
-            erreurText.text = "Votre essai gratuit de 24 heures est terminé. Activez votre compte."
+            compteEssaiText.visibility = View.GONE
+            erreurText.text =
+                "Votre code a expiré après 24 heures. Entrez un nouveau code."
         }
     }
 
@@ -913,6 +915,8 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
             "c26e996248dbce8a839861853b5eed07322bf7c27d13443db070ade32b7afb40",
             "ccd534102d99d9bfdf1d16e6b3a83fd69531ec84f03abe397e1c1ff3665dbe04",
             "1f6ae9b694a1e870826ed45e048f5a2068827c1378ca46221040ab2965515128",
+            "abc8727107f8775859a638d736c4f3c0e1acd40ae76768503b2605dbb82cb5c9",
+            "cee3eee2a3e063522c3373ac7e3a272cbd5f0577ba297d110280b4d9a223c037",
         )
         private const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"

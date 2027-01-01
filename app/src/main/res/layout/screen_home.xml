@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#080C0B"
+    android:padding="16dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- EN-TETE -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:background="#151C19">
+
+                <ImageView
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:src="@drawable/logo"
+                    android:contentDescription="Logo Namia Bot" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Namia Bot"
+                        android:textColor="#F0F2EE"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AUTOMATISEZ • GAGNEZ • PROGRESSEZ"
+                        android:textColor="#AAB8AE"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/homeStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="● ARRÊTÉ"
+                    android:textColor="#F05B5B"
+                    android:textStyle="bold"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- BIENVENUE -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:layout_marginTop="18dp"
+                android:background="#151D19">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Bienvenue sur Namia Bot"
+                    android:textColor="#E8EDE8"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:text="Connectez vos comptes pour accéder à votre espace de travail."
+                    android:textColor="#AAB8AE"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- CONNEXION DES COMPTES -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="CONNECTEZ VOS COMPTES"
+                android:textColor="#C8D0CA"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- PR SOCIAL -->
+            <LinearLayout
+                android:id="@+id/homeCardPR"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="#18241D">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:text="PR"
+                    android:textColor="#D8C28B"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:background="#26372E" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="PR.SOCIAL"
+                        android:textColor="#F0F2EE"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/homePRStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Compte non connecté"
+                        android:textColor="#AAB8AE"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/homeBtnPR"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="SE CONNECTER"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textColor="#07120C"
+                    android:background="@drawable/btn_start" />
+            </LinearLayout>
+
+            <!-- INSTAGRAM -->
+            <LinearLayout
+                android:id="@+id/homeCardIG"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="#18241D">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:text="IG"
+                    android:textColor="#D8C28B"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:background="#26372E" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="INSTAGRAM"
+                        android:textColor="#F0F2EE"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/homeIGStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Compte non connecté"
+                        android:textColor="#AAB8AE"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/homeBtnIG"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="SE CONNECTER"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textColor="#07120C"
+                    android:background="@drawable/btn_start" />
+            </LinearLayout>
+
+            <!-- BOOSTER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="#151D19">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Booster votre compte"
+                        android:textColor="#E8EDE8"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Une fonctionnalité bientôt disponible."
+                        android:textColor="#AAB8AE"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BIENTÔT DISPONIBLE"
+                    android:textColor="#D8C28B"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- BULLE FLOTTANTE -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:padding="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="#18241D">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bulle flottante"
+                        android:textColor="#E8EDE8"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer le contrôle flottant"
+                        android:textColor="#AAB8AE"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/homeSwitchBubble"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="false" />
+            </LinearLayout>
+
+            <!-- MESSAGE -->
+            <TextView
+                android:id="@+id/homeMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:padding="16dp"
+                android:gravity="center"
+                android:text="Connectez vos deux comptes pour continuer avec Namia Bot."
+                android:textColor="#BFCAC1"
+                android:textSize="13sp"
+                android:background="#121A16" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ACCES AU TABLEAU DE BORD EN BAS -->
+    <Button
+        android:id="@+id/homeBtnDashboard"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="12dp"
+        android:text="OUVRIR LE TABLEAU DE BORD"
+        android:textColor="#AAB8AE"
+        android:textStyle="bold"
+        android:enabled="false"
+        android:backgroundTint="#343B36" />
+
+</LinearLayout>

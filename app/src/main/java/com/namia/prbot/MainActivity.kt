@@ -12,6 +12,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -21,6 +22,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -37,6 +39,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var dashboard: View
     private lateinit var webView: WebView
+    private lateinit var webContainer: View
+    private lateinit var btnSessionValidee: Button
+
+    private var prSessionValidee = false
+    private var instagramSessionValidee = false
     private lateinit var statusText: TextView
     private lateinit var countersText: TextView
     private lateinit var durationText: TextView
@@ -49,8 +56,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnStop: Button
     private lateinit var splash: View
     private lateinit var splashBar: ProgressBar
-    private lateinit var btnScripts: Button
-    private lateinit var scriptsPanel: View
+    private lateinit var btnImporterScript: Button
+    private lateinit var listeScripts: LinearLayout
+    private lateinit var texteAucunScript: TextView
     private lateinit var btnSpeedPrudent: Button
     private lateinit var btnSpeedAuto: Button
     private lateinit var speedInfo: TextView
@@ -71,10 +79,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var messagesText: TextView
     private val messages = mutableListOf<String>()
     private lateinit var activation: View
+    private lateinit var compteEssaiText: TextView
     private lateinit var codeInput: EditText
     private lateinit var erreurText: TextView
     private lateinit var btnActiver: Button
     private var essaisRates = 0
+    private var debutEssai = 0L
+    private val dureeEssai = 24 * 60 * 60 * 1000L
     private lateinit var majText: TextView
     private lateinit var versionText: TextView
     private lateinit var btnVerifierMaj: Button
@@ -83,7 +94,9 @@ class MainActivity : AppCompatActivity() {
 
     private var running = false
     private var paused = false
+    private var totalTaches = 0
     private var validees = 0
+    private var refusees = 0
     private var gainTotal = 0.0
     private var debut = 0L
     private var dernierRetour = 0L
@@ -91,6 +104,8 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
+            verifierExpirationEssai()
+            majCompteEssai()
             if (running && !paused) majDuree()
             majConnexion()
             handler.postDelayed(this, 1000)
@@ -100,25 +115,71 @@ class MainActivity : AppCompatActivity() {
     private val demandePermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    private val selectionScript =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                runCatching {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                }
+
+                val prefs = getSharedPreferences("scripts_importes", MODE_PRIVATE)
+                val scripts = prefs.getStringSet("uris", emptySet())?.toMutableSet()
+                    ?: mutableSetOf()
+
+                scripts.add(uri.toString())
+                prefs.edit().putStringSet("uris", scripts).apply()
+
+                afficherScriptsImportes()
+
+                Toast.makeText(
+                    this,
+                    "Script ajouté à la bibliothèque",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         lierVues()
+
+        val sessions = getSharedPreferences("sessions_comptes", MODE_PRIVATE)
+        prSessionValidee = sessions.getBoolean("pr_validee", false)
+        instagramSessionValidee = sessions.getBoolean("instagram_validee", false)
+
+        btnSessionValidee.visibility =
+            if (prSessionValidee && instagramSessionValidee) View.GONE else View.VISIBLE
+
         configurerWebView()
         demarrerSplash()
 
         btnStart.setOnClickListener { demarrer() }
         btnPause.setOnClickListener { basculerPause() }
         btnStop.setOnClickListener { arreter() }
-        btnScripts.setOnClickListener { basculerScripts() }
+        btnImporterScript.setOnClickListener {
+            selectionScript.launch(arrayOf("*/*"))
+        }
+        afficherScriptsImportes()
         btnSpeedPrudent.setOnClickListener { choisirVitesse("Prudente") }
         btnSpeedAuto.setOnClickListener { choisirVitesse("Auto") }
         btnNavAccueil.setOnClickListener { afficherPage(pageAccueil, btnNavAccueil) }
-        btnNavScripts.setOnClickListener { afficherPage(pageScripts, btnNavScripts) }
+        btnNavScripts.setOnClickListener { demanderAccesAdmin() }
         btnNavMessages.setOnClickListener { afficherPage(pageMessages, btnNavMessages) }
         btnNavHistorique.setOnClickListener { afficherPage(pageHistorique, btnNavHistorique) }
         btnNavConsole.setOnClickListener { afficherPage(pageConsole, btnNavConsole) }
         btnActiver.setOnClickListener { verifierCode() }
+
+        findViewById<TextView>(R.id.btnFacebook).setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/profile.php?id=61595705709592")))
+        }
+
+        findViewById<TextView>(R.id.btnTelegram).setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/malamavone1200")))
+        }
         versionText.text = "Version $VERSION_ACTUELLE · build $BUILD_ACTUEL"
         btnVerifierMaj.setOnClickListener { verifierMiseAJour() }
         btnTelecharger.setOnClickListener {
@@ -134,9 +195,71 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.tabPR).setOnClickListener { afficherWeb(PR_URL) }
         findViewById<Button>(R.id.tabIG).setOnClickListener { afficherWeb(IG_URL) }
+        findViewById<View>(R.id.cartePR).setOnClickListener {
+    afficherWeb(PR_URL)
+}
+
+findViewById<View>(R.id.carteIG).setOnClickListener {
+    afficherWeb(IG_URL)
+}
+        btnSessionValidee.setOnClickListener {
+            val url = webView.url ?: ""
+
+            if (url.contains("pr.social", ignoreCase = true)) {
+                prSessionValidee = true
+                getSharedPreferences("sessions_comptes", MODE_PRIVATE)
+                    .edit().putBoolean("pr_validee", true).apply()
+                Toast.makeText(this, "PR.SOCIAL confirmé. Connexion Instagram.", Toast.LENGTH_SHORT).show()
+                afficherWeb(IG_URL)
+
+            } else if (url.contains("instagram.com", ignoreCase = true)) {
+                if (!prSessionValidee) {
+                    Toast.makeText(this, "Valide d'abord PR.SOCIAL.", Toast.LENGTH_SHORT).show()
+                    afficherWeb(PR_URL)
+                } else {
+                    instagramSessionValidee = true
+                    getSharedPreferences("sessions_comptes", MODE_PRIVATE)
+                        .edit().putBoolean("instagram_validee", true).apply()
+                    btnSessionValidee.visibility = View.GONE
+                    Toast.makeText(this, "Les deux sessions ont été confirmées !", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
 
         majAffichage()
         handler.post(tick)
+
+        if (intent?.action == OverlayService.ACTION_ARRETER) {
+            arreter()
+            Toast.makeText(this, "Namia Bot arrêté", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private var demandeOverlayEffectuee = false
+
+    override fun onResume() {
+        super.onResume()
+
+        if (Settings.canDrawOverlays(this)) {
+            startService(Intent(this, OverlayService::class.java))
+        } else if (!demandeOverlayEffectuee) {
+            demandeOverlayEffectuee = true
+            val intention = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intention)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        if (intent.action == OverlayService.ACTION_ARRETER) {
+            arreter()
+            Toast.makeText(this, "Namia Bot arrêté", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onDestroy() {
@@ -147,6 +270,8 @@ class MainActivity : AppCompatActivity() {
     private fun lierVues() {
         dashboard = findViewById(R.id.dashboard)
         webView = findViewById(R.id.webview)
+        webContainer = findViewById(R.id.webContainer)
+        btnSessionValidee = findViewById(R.id.btnSessionValidee)
         statusText = findViewById(R.id.statusText)
         countersText = findViewById(R.id.countersText)
         durationText = findViewById(R.id.durationText)
@@ -160,8 +285,9 @@ class MainActivity : AppCompatActivity() {
         progressBar.max = OBJECTIF
         splash = findViewById(R.id.splash)
         splashBar = findViewById(R.id.splashBar)
-        btnScripts = findViewById(R.id.btnScripts)
-        scriptsPanel = findViewById(R.id.scriptsPanel)
+        btnImporterScript = findViewById(R.id.btnImporterScript)
+        listeScripts = findViewById(R.id.listeScripts)
+        texteAucunScript = findViewById(R.id.texteAucunScript)
         btnSpeedPrudent = findViewById(R.id.btnSpeedPrudent)
         btnSpeedAuto = findViewById(R.id.btnSpeedAuto)
         speedInfo = findViewById(R.id.speedInfo)
@@ -179,6 +305,7 @@ class MainActivity : AppCompatActivity() {
         btnNavConsole = findViewById(R.id.btnNavConsole)
         messagesText = findViewById(R.id.messagesText)
         activation = findViewById(R.id.activation)
+        compteEssaiText = findViewById(R.id.compteEssaiText)
         codeInput = findViewById(R.id.codeInput)
         erreurText = findViewById(R.id.erreurText)
         btnActiver = findViewById(R.id.btnActiver)
@@ -207,7 +334,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun afficherWeb(url: String) {
         dashboard.visibility = View.GONE
-        webView.visibility = View.VISIBLE
+        webContainer.visibility = View.VISIBLE
+
+        btnSessionValidee.visibility = if (
+            url.contains("pr.social", ignoreCase = true) && !prSessionValidee ||
+            url.contains("instagram.com", ignoreCase = true) && !instagramSessionValidee
+        ) View.VISIBLE else View.GONE
+
         val hote = url.substringAfter("//").substringBefore("/")
         if (!(webView.url ?: "").contains(hote)) webView.loadUrl(url)
     }
@@ -255,7 +388,7 @@ class MainActivity : AppCompatActivity() {
     // Écran d'accueil : une barre qui se remplit en 3 secondes, puis fondu vers le tableau de bord
     private fun demarrerSplash() {
         val anim = ValueAnimator.ofInt(0, 100)
-        anim.duration = 3000L
+        anim.duration = 1500L
         anim.addUpdateListener { splashBar.progress = it.animatedValue as Int }
         anim.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
@@ -268,11 +401,124 @@ class MainActivity : AppCompatActivity() {
         anim.start()
     }
 
-    // Carte Scripts : affiche ou masque la liste des scripts
-    private fun basculerScripts() {
-        val visible = scriptsPanel.visibility == View.VISIBLE
-        scriptsPanel.visibility = if (visible) View.GONE else View.VISIBLE
-        btnScripts.text = if (visible) "Afficher" else "Masquer"
+
+
+    // Affiche les scripts importés sous forme de cartes
+    private fun afficherScriptsImportes() {
+        val prefs = getSharedPreferences("scripts_importes", MODE_PRIVATE)
+        val scripts = prefs.getStringSet("uris", emptySet())?.toList() ?: emptyList()
+        val actifs = prefs.getStringSet("actifs", emptySet())?.toMutableSet()
+            ?: mutableSetOf()
+
+        listeScripts.removeAllViews()
+
+        if (scripts.isEmpty()) {
+            texteAucunScript.visibility = View.VISIBLE
+            listeScripts.addView(texteAucunScript)
+            return
+        }
+
+        texteAucunScript.visibility = View.GONE
+
+        scripts.forEach { uriString ->
+            val uri = Uri.parse(uriString)
+            val nom = uri.lastPathSegment
+                ?.substringAfterLast('/')
+                ?.substringAfterLast(':')
+                ?: "Script sans nom"
+
+            val carte = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(14, 14, 14, 14)
+                setBackgroundResource(R.drawable.card_bg)
+
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = 12
+                }
+            }
+
+            val nomScript = TextView(this).apply {
+                text = nom
+                textSize = 16f
+                setTextColor(android.graphics.Color.WHITE)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+
+            val statut = TextView(this).apply {
+                text = if (uriString in actifs) {
+                    "ACTIF · non exécuté"
+                } else {
+                    "DÉSACTIVÉ"
+                }
+                textSize = 12f
+                setTextColor(
+                    android.graphics.Color.parseColor(
+                        if (uriString in actifs) "#20C982" else "#AAB8AE"
+                    )
+                )
+                setPadding(0, 8, 0, 10)
+            }
+
+            val commandes = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.END
+            }
+
+            val boutonEtat = Button(this).apply {
+                text = if (uriString in actifs) "Désactiver" else "Activer"
+                setTextColor(android.graphics.Color.WHITE)
+                setBackgroundResource(R.drawable.btn_bg)
+
+                setOnClickListener {
+                    if (uriString in actifs) actifs.remove(uriString)
+                    else actifs.add(uriString)
+
+                    prefs.edit().putStringSet("actifs", actifs).apply()
+                    afficherScriptsImportes()
+                }
+            }
+
+            val retirer = Button(this).apply {
+                text = "Retirer"
+                setTextColor(android.graphics.Color.WHITE)
+                setBackgroundResource(R.drawable.btn_stop)
+
+                setOnClickListener {
+                    val actuels = prefs.getStringSet("uris", emptySet())
+                        ?.toMutableSet() ?: mutableSetOf()
+                    actuels.remove(uriString)
+
+                    val etats = prefs.getStringSet("actifs", emptySet())
+                        ?.toMutableSet() ?: mutableSetOf()
+                    etats.remove(uriString)
+
+                    prefs.edit()
+                        .putStringSet("uris", actuels)
+                        .putStringSet("actifs", etats)
+                        .apply()
+
+                    afficherScriptsImportes()
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Script retiré de la bibliothèque",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            commandes.addView(boutonEtat)
+            commandes.addView(retirer)
+
+            carte.addView(nomScript)
+            carte.addView(statut)
+            carte.addView(commandes)
+
+            listeScripts.addView(carte)
+        }
     }
 
     // Carte Vitesse : change la vitesse affichée (Haute vitesse reste désactivée)
@@ -334,7 +580,73 @@ class MainActivity : AppCompatActivity() {
     // Affiche l'écran d'activation si l'application n'a pas encore été activée
     private fun verifierActivation() {
         val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
-        if (!prefs.getBoolean("active", false)) activation.visibility = View.VISIBLE
+
+        if (prefs.getBoolean("active", false)) {
+            activation.visibility = View.GONE
+            return
+        }
+
+        debutEssai = prefs.getLong("debut_essai", 0L)
+
+        if (debutEssai == 0L) {
+            debutEssai = System.currentTimeMillis()
+            prefs.edit().putLong("debut_essai", debutEssai).apply()
+        }
+
+        val tempsRestant = dureeEssai - (System.currentTimeMillis() - debutEssai)
+
+        if (tempsRestant > 0L) {
+            activation.visibility = View.GONE
+            Toast.makeText(
+                this,
+                "Essai gratuit de 24 heures activé !",
+                Toast.LENGTH_LONG
+            ).show()
+        } else {
+            activation.visibility = View.VISIBLE
+            erreurText.text = "Votre essai gratuit de 24 heures est terminé. Entrez votre code d'activation."
+        }
+    }
+
+
+
+    private fun majCompteEssai() {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+
+        if (prefs.getBoolean("active", false)) {
+            compteEssaiText.visibility = View.GONE
+            return
+        }
+
+        val debut = prefs.getLong("debut_essai", 0L)
+        val restant = (dureeEssai - (System.currentTimeMillis() - debut))
+            .coerceAtLeast(0L)
+
+        val heures = restant / 3600000
+        val minutes = (restant % 3600000) / 60000
+        val secondes = (restant % 60000) / 1000
+
+        compteEssaiText.text = String.format(
+            Locale.FRANCE,
+            "Essai gratuit : %02d:%02d:%02d restantes",
+            heures, minutes, secondes
+        )
+        compteEssaiText.visibility = View.VISIBLE
+    }
+
+    private fun verifierExpirationEssai() {
+        val prefs = getSharedPreferences(PREF, MODE_PRIVATE)
+
+        if (prefs.getBoolean("active", false)) return
+
+        val debut = prefs.getLong("debut_essai", 0L)
+        if (debut == 0L) return
+
+        if (System.currentTimeMillis() - debut >= dureeEssai) {
+            arreter()
+            activation.visibility = View.VISIBLE
+            erreurText.text = "Votre essai gratuit de 24 heures est terminé. Activez votre compte."
+        }
     }
 
     private fun empreinte(code: String): String =
@@ -342,21 +654,99 @@ class MainActivity : AppCompatActivity() {
             .joinToString("") { "%02x".format(it) }
 
     // Vérifie le code saisi : aucun code en clair n'est stocké dans l'application
+    private var essaisAdminRates = 0
+    private var adminBloqueJusqua = 0L
+
+    private fun demanderAccesAdmin() {
+        if (System.currentTimeMillis() < adminBloqueJusqua) {
+            Toast.makeText(this, "Accès bloqué temporairement.", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val champ = EditText(this).apply {
+            hint = "Code administrateur"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+        }
+
+        val boutonVoir = Button(this).apply {
+            text = "👁 Afficher"
+        }
+
+        val contenu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(40, 10, 40, 0)
+            addView(champ)
+            addView(boutonVoir)
+        }
+
+        var visible = false
+        boutonVoir.setOnClickListener {
+            val position = champ.selectionStart.coerceAtLeast(0)
+            visible = !visible
+
+            champ.inputType = if (visible) {
+                android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            } else {
+                android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+
+            champ.setSelection(position.coerceAtMost(champ.text.length))
+            boutonVoir.text = if (visible) "🙈 Masquer" else "👁 Afficher"
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Accès administrateur")
+            .setMessage("Entre ton code secret pour accéder aux Scripts.")
+            .setView(contenu)
+            .setPositiveButton("Déverrouiller") { _, _ ->
+                val code = champ.text.toString().trim().uppercase(Locale.ROOT)
+
+                if (empreinte(code) == EMPREINTE_ADMIN) {
+                    essaisAdminRates = 0
+                    afficherPage(pageScripts, btnNavScripts)
+                } else {
+                    essaisAdminRates++
+                    if (essaisAdminRates >= 5) {
+                        adminBloqueJusqua = System.currentTimeMillis() + DELAI_BLOCAGE
+                        essaisAdminRates = 0
+                        Toast.makeText(this, "5 erreurs. Attends une minute.", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this, "Code incorrect.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+
     private fun verifierCode() {
         if (essaisRates >= MAX_ESSAIS) {
             erreurText.text = "Trop d'essais. Attends une minute."
             return
         }
+
         val code = codeInput.text.toString().trim().uppercase(Locale.ROOT)
         if (code.isEmpty()) return
+
         if (EMPREINTES.contains(empreinte(code))) {
-            getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("active", true).apply()
+            getSharedPreferences(PREF, MODE_PRIVATE).edit()
+                .putBoolean("active", true)
+                .putLong("activation_date", System.currentTimeMillis())
+                .apply()
+
             activation.visibility = View.GONE
             erreurText.text = ""
+            codeInput.text.clear()
             ajouterMessage("info", "Application activée")
+            Toast.makeText(this, "Namia Bot activé !", Toast.LENGTH_SHORT).show()
         } else {
             essaisRates++
             erreurText.text = "Code incorrect"
+
             if (essaisRates >= MAX_ESSAIS) {
                 handler.postDelayed({
                     essaisRates = 0
@@ -405,14 +795,23 @@ class MainActivity : AppCompatActivity() {
             paused -> "Bot : En pause"
             else -> "Bot : En cours"
         }
-        countersText.text = "Tâches validées : $validees · Gain estimé : $" +
-            String.format(Locale.US, "%.4f", gainTotal)
+        countersText.text = "Tâches : $totalTaches\n" +
+            "Validés : $validees\n" +
+            "Refusés : $refusees\n" +
+            "Gain estimé : $" + String.format(Locale.US, "%.4f", gainTotal)
         progressBar.progress = minOf(validees, OBJECTIF)
         progressText.text = "$validees / $OBJECTIF"
         btnPause.text = if (paused) "Reprendre" else "Pause"
         btnStart.isEnabled = !running
         btnPause.isEnabled = running
         btnStop.isEnabled = running
+
+        EtatBot.enMarche = running
+        EtatBot.enPause = paused
+        EtatBot.totalTaches = totalTaches
+        EtatBot.validees = validees
+        EtatBot.refusees = refusees
+        EtatBot.gain = gainTotal
     }
 
     private fun majDuree() {
@@ -455,8 +854,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun onErreur(message: String) {
+            runOnUiThread {
+                EtatBot.derniereErreur = message
+                ajouterMessage("erreur", message)
+                log("ERREUR : $message")
+            }
+        }
+
+        @JavascriptInterface
         fun onTache(gain: Double) {
             runOnUiThread {
+                totalTaches++
                 validees++
                 gainTotal += gain
                 ajouterHistorique(gain)
@@ -479,6 +888,7 @@ class MainActivity : AppCompatActivity() {
         private const val PREF = "namia_prefs"
         private const val MAX_ESSAIS = 5
         private const val DELAI_BLOCAGE = 60000L
+        private const val EMPREINTE_ADMIN = "7ae705ff5c390549ddfb82a2e24ac8b5894646e02c305a39d96f90a053a39465"
 
         // Empreintes SHA-256 des codes d'activation (une par ligne, sans les codes en clair)
         private val EMPREINTES = setOf<String>(

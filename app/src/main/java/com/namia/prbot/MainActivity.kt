@@ -279,6 +279,9 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
 
     override fun onResume() {
         super.onResume()
+        if (::homeBtnDashboard.isInitialized) {
+            actualiserAccueilComptes()
+        }
 
         if (Settings.canDrawOverlays(this)) {
             startService(Intent(this, OverlayService::class.java))
@@ -647,12 +650,6 @@ findViewById<View>(R.id.carteIG).setOnClickListener {
         )
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (::homeBtnDashboard.isInitialized) {
-            actualiserAccueilComptes()
-        }
-    }
 
     private fun afficherAccueil() {
         actualiserAccueilComptes()

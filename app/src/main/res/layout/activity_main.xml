@@ -851,26 +851,44 @@
         android:id="@+id/activation"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#101B17"
+        android:background="@drawable/activation_background"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
         android:visibility="gone">
 
-        <ImageView
-            android:layout_width="110dp"
-            android:layout_height="110dp"
-            android:src="@drawable/logo"
-            android:contentDescription="Logo Namia Bot" />
+        <FrameLayout
+            android:layout_width="140dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center">
+
+            <ImageView
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:layout_gravity="center"
+                android:src="@drawable/logo"
+                android:contentDescription="Logo Namia Bot" />
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="top|end"
+                android:src="@drawable/activation_flower"
+                android:contentDescription="Décoration florale argentée" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="NAMIA BOT"
-            android:textColor="#FFD778"
+            android:textColor="#DCE3E6"
             android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:shadowColor="#35F0A0"
+            android:shadowDx="2"
+            android:shadowDy="3"
+            android:shadowRadius="9" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -884,9 +902,32 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="NOM D'UTILISATEUR"
+            android:textColor="#C8D0D5"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/usernameInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Votre nom d'utilisateur"
+            android:inputType="text"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:gravity="center"
+            android:textColor="#101719"
+            android:textColorHint="#39454B"
+            android:background="@drawable/activation_input_3d" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="CODE D'ACTIVATION"
-            android:textColor="#FFD778"
+            android:textColor="#C8D0D5"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -900,9 +941,9 @@
             android:maxLength="8"
             android:padding="14dp"
             android:gravity="center"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#91A49A"
-            android:backgroundTint="#35F0A0" />
+            android:textColor="#101719"
+            android:textColorHint="#39454B"
+            android:background="@drawable/activation_input_3d" />
 
         <TextView
             android:id="@+id/erreurText"
@@ -911,15 +952,24 @@
             android:layout_marginTop="8dp"
             android:textColor="#FF7777" />
 
-        <Button
-            android:id="@+id/btnActiver"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ACTIVER MON COMPTE"
-            android:textColor="#10150F"
-            android:textStyle="bold"
-            android:backgroundTint="#FFD778" />
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:text="Vous n'avez pas encore de code d'activation ?"
+            android:textColor="#C8D0D5"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="CONTACTEZ-MOI DIRECTEMENT"
+            android:textColor="#35F0A0"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -937,7 +987,7 @@
                 android:background="@drawable/btn_social"
                 android:gravity="center"
                 android:text="f  Facebook"
-                android:textColor="#7DBBFF"
+                android:textColor="#101719"
                 android:textStyle="bold"
                 android:clickable="true"
                 android:focusable="true" />
@@ -951,7 +1001,7 @@
                 android:background="@drawable/btn_social"
                 android:gravity="center"
                 android:text="➤ Telegram"
-                android:textColor="#7DBBFF"
+                android:textColor="#101719"
                 android:textStyle="bold"
                 android:clickable="true"
                 android:focusable="true" />
